@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { page } from '$app/state'
 
-	import { SP } from '$lib/index.js'
+	import { SP } from '#lib/index.js'
 
 	const sel = [
 		{ id: 1, name: 'car' },

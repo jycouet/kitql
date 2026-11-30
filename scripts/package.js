@@ -49,6 +49,8 @@ delete pkg.publishConfig
 delete pkg.scripts
 delete pkg.devDependencies
 delete pkg.files
+// points at src, not shipped
+delete pkg.imports
 
 // It's not allowed to have an empty scripts object
 pkg.scripts = {

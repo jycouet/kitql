@@ -3,7 +3,7 @@ import { sveltekit } from '@sveltejs/kit/vite'
 import { vitePreprocess } from '@sveltejs/vite-plugin-svelte'
 import { defineConfig } from 'vitest/config'
 
-import type { KIT_ROUTES } from '$lib/ROUTES.js'
+import type { KIT_ROUTES } from '#lib/ROUTES.js'
 
 import { kitRoutes, type Options } from './src/lib/index.js'
 
@@ -164,7 +164,6 @@ export default defineConfig({
 	plugins: [
 		sveltekit({
 			adapter: adapter(),
-			alias: { $lib: 'src/lib' },
 			preprocess: vitePreprocess(),
 			// paths: { base: '/yop' },
 			// router: { type: 'hash' },

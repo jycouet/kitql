@@ -1,9 +1,9 @@
 import { error, redirect } from '@sveltejs/kit'
 import { sequence, type Handle } from '@sveltejs/kit/hooks'
 
-import { handleCors } from '$lib/hooks/handle-cors.js'
-import { handleCsrf } from '$lib/hooks/handle-csrf.js'
-import { handleProxies } from '$lib/hooks/handle-proxies.js'
+import { handleCors } from '#lib/hooks/handle-cors.js'
+import { handleCsrf } from '#lib/hooks/handle-csrf.js'
+import { handleProxies } from '#lib/hooks/handle-proxies.js'
 
 const addTestDataToLocals: Handle = async ({ event, resolve }) => {
 	event.locals.testData = 'test-locals-data'

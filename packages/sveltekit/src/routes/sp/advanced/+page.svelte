@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { SP } from '$lib/index.js'
+	import { SP } from '#lib/index.js'
 
 	const defaultFilter = { sortBy: 'date', order: 'desc', limit: 10 }
 	// Define more complex search parameters

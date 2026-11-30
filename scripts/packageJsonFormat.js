@@ -21,6 +21,7 @@ fs.writeFileSync(
 			funding: pkg.funding ?? 'https://github.com/sponsors/jycouet',
 			homepage: pkg.homepage ?? 'https://www.kitql.dev/',
 			type: 'module',
+			imports: pkg.imports,
 			repository: {
 				type: 'git',
 				url: pkg.repository?.url ?? 'https://github.com/jycouet/kitql',

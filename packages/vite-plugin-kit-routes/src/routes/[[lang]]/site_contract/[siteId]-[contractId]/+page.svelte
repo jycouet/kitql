@@ -2,7 +2,7 @@
 	import { enhance } from '$app/forms'
 	import { page } from '$app/state'
 
-	import { route } from '$lib/ROUTES.js'
+	import { route } from '#lib/ROUTES.js'
 
 	interface Props {
 		form: FormData

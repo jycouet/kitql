@@ -2,7 +2,7 @@
 	import { goto } from '$app/navigation'
 	import { page } from '$app/state'
 
-	import { currentSp, route } from '$lib/ROUTES.js'
+	import { currentSp, route } from '#lib/ROUTES.js'
 
 	const elves = [
 		{ name: 'Emma', tally: 32 },
