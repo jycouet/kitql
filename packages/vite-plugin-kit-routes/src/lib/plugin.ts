@@ -1164,7 +1164,7 @@ ${options?.exportObjects || options?.format?.includes('object') ? `export ` : ``
 *
 * Full example:
 * \`\`\`ts
-* import type { KIT_ROUTES } from '${dolLib}/ROUTES'
+* import type { KIT_ROUTES } from '#lib/ROUTES'
 * import { kitRoutes } from 'vite-plugin-kit-routes'
 *
 * kitRoutes<KIT_ROUTES>({
@@ -1251,8 +1251,6 @@ ${objTypes
 	return false
 }
 
-const dolLib = ['$', 'lib'].join('')
-
 function theEnd(
 	atStart: boolean,
 	result: boolean,
@@ -1335,7 +1333,7 @@ export function createBSkyIntent(msg: string[]) {
  * ---
  * Then, you can add the `ROUTES` type... It will be crazy good!
  * ```ts
- * import type { KIT_ROUTES } from '$lib/ROUTES'
+ * import type { KIT_ROUTES } from '#lib/ROUTES'
  * import { kitRoutes } from 'vite-plugin-kit-routes'
  *
  * kitRoutes<KIT_ROUTES>({

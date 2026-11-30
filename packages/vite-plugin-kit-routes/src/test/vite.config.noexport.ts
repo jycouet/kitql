@@ -1,7 +1,7 @@
 import { sveltekit } from '@sveltejs/kit/vite'
 import { defineConfig } from 'vitest/config'
 
-import type { KIT_ROUTES } from '$lib/ROUTES.js'
+import type { KIT_ROUTES } from '#lib/ROUTES.js'
 
 import { kitRoutes } from '../../src/lib/index.js'
 

@@ -31,11 +31,21 @@ export default defineConfig({
 })
 ```
 
+### Add `#lib` to your package.json
+
+```json
+{
+  "imports": {
+    "#lib/*": "./src/lib/*"
+  }
+}
+```
+
 ## Use
 
 ```html
 <script lang="ts">
-  import { route } from '$lib/ROUTES'
+  import { route } from '#lib/ROUTES'
 </script>
 
 <a href={route('/about')}>About</a>
