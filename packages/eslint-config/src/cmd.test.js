@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const CMD = fileURLToPath(new URL('../cmd.js', import.meta.url))
 
-// Records its argv and fails on request: real tools would hide what reached them.
+// Records its argv and fails on request: real tools would hide what reached them. `-p none` runs it from PATH.
 const FAKE_TOOL = `
 const fs = require('node:fs')
 const args = process.argv.slice(2)
@@ -38,7 +38,7 @@ const run = (
 	cwd = repo,
 ) => {
 	const pathKey = Object.keys(process.env).find((k) => k.toUpperCase() === 'PATH') ?? 'PATH'
-	return spawnSync(process.execPath, [CMD, '-d', ...args], {
+	return spawnSync(process.execPath, [CMD, '-d', '-p', 'none', ...args], {
 		cwd,
 		encoding: 'utf8',
 		env: {

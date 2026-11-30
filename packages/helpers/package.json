@@ -33,8 +33,8 @@
     "check:watch": "svelte-check --tsconfig ./tsconfig.json --watch",
     "test": "TZ=UTC vitest",
     "test:ci": "TZ=UTC vitest run --coverage",
-    "lint": "kitql-lint -p pnpm",
-    "lint:full": "kitql-lint -p pnpm -t eslint,oxlint,tsgolint,oxfmt",
+    "lint": "kitql-lint",
+    "lint:full": "kitql-lint -t eslint,oxlint,tsgolint,oxfmt",
     "format": "kitql-lint --format"
   },
   "devDependencies": {
@@ -43,7 +43,6 @@
     "@sveltejs/package": "catalog:sveltekit",
     "@sveltejs/vite-devtools-svelte": "catalog:devtools",
     "@sveltejs/vite-plugin-svelte": "catalog:sveltekit",
-    "@typescript/native-preview": "catalog:tooling",
     "@vitejs/devtools": "catalog:devtools",
     "@vitejs/devtools-rolldown": "catalog:devtools",
     "@vitejs/devtools-vite": "catalog:devtools",
@@ -52,7 +51,6 @@
     "rollup-plugin-visualizer": "catalog:lib-author-helper",
     "svelte": "catalog:svelte",
     "svelte-check": "catalog:svelte",
-    "tslib": "catalog:lib-author-helper",
     "vite": "catalog:vite",
     "vitest": "catalog:testing"
   },

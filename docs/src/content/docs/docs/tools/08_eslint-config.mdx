@@ -18,23 +18,21 @@ tune things)_
 ## Installation
 
 ```sh
-npm i -D @kitql/eslint-config eslint oxfmt
+npm i -D @kitql/eslint-config
 ```
 
-You need to install the peer dependencies you want to use (by default: `eslint`, `oxfmt`).
+That's it: `@kitql/eslint-config` ships the tools and every eslint plugin, and `kitql-lint` runs
+its own copies.
 
-`@kitql/eslint-config` ships optional tools - install only what you want to use:
+| Tool     | What it does                                            |
+| -------- | ------------------------------------------------------- |
+| eslint   | Linter (svelte rules, pnpm catalog rules, custom rules) |
+| oxfmt    | Formatter (Rust); every file type, incl. `.svelte`      |
+| oxlint   | Faster linter (Rust); covers most JS/TS rules           |
+| tsgolint | Type-aware lint rules for oxlint                        |
 
-| Tool     | What it does                                            | Install                    |
-| -------- | ------------------------------------------------------- | -------------------------- |
-| eslint   | Linter (svelte rules, pnpm catalog rules, custom rules) | `npm i -D eslint`          |
-| oxfmt    | Formatter (Rust); every file type, incl. `.svelte`      | `npm i -D oxfmt`           |
-| oxlint   | Faster linter (Rust); covers most JS/TS rules           | `npm i -D oxlint`          |
-| tsgolint | Type-aware lint rules for oxlint                        | `npm i -D oxlint-tsgolint` |
-
-That's it: no `public-hoist-pattern` and no need to list every eslint plugin in your own
-`package.json`. `@kitql/eslint-config` ships them as its own dependencies and resolves them
-internally.
+Editor extensions (ESLint, oxc) look for the tools in your own `package.json`: add `eslint`,
+`oxfmt`, `oxlint` as dev dependencies if you use them.
 
 ### eslint config
 
