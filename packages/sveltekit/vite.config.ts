@@ -1,11 +1,13 @@
 import adapter from '@sveltejs/adapter-node'
 import { sveltekit } from '@sveltejs/kit/vite'
+import { svelteDevtools } from '@sveltejs/vite-devtools-svelte'
 import { vitePreprocess } from '@sveltejs/vite-plugin-svelte'
 import { playwright } from '@vitest/browser-playwright'
 import { defineConfig } from 'vitest/config'
 
 export default defineConfig({
 	plugins: [
+		svelteDevtools(),
 		sveltekit({
 			adapter: adapter(),
 			alias: { $lib: 'src/lib' },
@@ -43,4 +45,5 @@ export default defineConfig({
 			},
 		],
 	},
+	devtools: { apply: 'serve', clientAuth: true },
 })

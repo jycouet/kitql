@@ -1,5 +1,6 @@
 import adapter from '@sveltejs/adapter-auto'
 import { sveltekit } from '@sveltejs/kit/vite'
+import { svelteDevtools } from '@sveltejs/vite-devtools-svelte'
 import { vitePreprocess } from '@sveltejs/vite-plugin-svelte'
 import { defineConfig } from 'vite'
 
@@ -21,6 +22,7 @@ export default defineConfig(() => ({
 		exclude: toRemove,
 	},
 	plugins: [
+		svelteDevtools(),
 		stripper({
 			debug: true,
 			// decorators: ['BackendMethod'],
@@ -46,4 +48,5 @@ export default defineConfig(() => ({
 			reporter: ['html'],
 		},
 	},
+	devtools: { apply: 'serve' as const, clientAuth: true },
 }))
