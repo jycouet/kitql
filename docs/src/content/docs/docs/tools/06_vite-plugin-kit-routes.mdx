@@ -26,7 +26,7 @@ by ensuring all route links are consistent and up-to-date, saving time and preve
 No more 🤞, now be **confident** ✅!
 
 By default, no Configuration is required. Just [Install](#installation) the plugin, and use
-objects/functions available in your `$lib/ROUTES.ts` generated file _(always in sync)_.
+objects/functions available in your `src/lib/ROUTES.ts` generated file _(always in sync)_.
 
 _Note that this plugin is meant to be used with typescript today. If you want a JSDoc version of it,
 please open an issue._
@@ -48,7 +48,7 @@ import { Video } from 'accessible-astro-components'
 
 ```svelte
 <script lang="ts">
-	import { route } from '$lib/ROUTES'
+	import { route } from '#lib/ROUTES.js'
 </script>
 
 <!-- 🤞 before, hardcoded string, error prone -->
@@ -67,7 +67,7 @@ import { Video } from 'accessible-astro-components'
 
 ```svelte
 <script lang="ts">
-	import { route } from '$lib/ROUTES'
+	import { route } from '#lib/ROUTES.js'
 </script>
 
 <!-- 🤞 before, hardcoded string, error prone -->
@@ -81,7 +81,7 @@ import { Video } from 'accessible-astro-components'
 
 ```svelte
 <script lang="ts">
-	import { route } from '$lib/ROUTES'
+	import { route } from '#lib/ROUTES.js'
 </script>
 
 <!-- 🤞 before, hardcoded string, error prone -->
@@ -97,7 +97,7 @@ As we can't guess `search_params` from the route, you must explicitly specify th
 // vite.config.ts
 import { kitRoutes } from 'vite-plugin-kit-routes'
 
-import type { KIT_ROUTES } from '$lib/ROUTES.js'
+import type { KIT_ROUTES } from '#lib/ROUTES.js'
 
 export default defineConfig({
 	plugins: [
@@ -121,7 +121,7 @@ export default defineConfig({
 	import { enhance } from '$app/forms'
 	import { page } from '$app/stores'
 
-	import { route } from '$lib/ROUTES'
+	import { route } from '#lib/ROUTES.js'
 
 	const id = $page.params.id
 
@@ -141,7 +141,7 @@ export default defineConfig({
 
 ```svelte
 <script lang="ts">
-	import { route } from '$lib/ROUTES'
+	import { route } from '#lib/ROUTES.js'
 </script>
 
 <!-- 🤞 before, hardcoded string, error prone -->
@@ -170,7 +170,7 @@ Like this, you are able to have a central place to manage all your external link
 
 ```svelte
 <script lang="ts">
-	import { route } from '$lib/ROUTES'
+	import { route } from '#lib/ROUTES.js'
 </script>
 
 <!-- 🤞 before, hardcoded string, error prone -->
@@ -210,6 +210,19 @@ plugins: [
 ```sh
 npm i -D vite-plugin-kit-routes
 ```
+
+Import the generated file with `#lib` ([subpath imports](https://svelte.dev/docs/kit/$lib)):
+
+```json
+// package.json
+{
+	"imports": {
+		"#lib/*": "./src/lib/*"
+	}
+}
+```
+
+_On SvelteKit 2, `#lib/ROUTES` works too._
 
 ## Demo
 
@@ -270,7 +283,7 @@ this structure:
 ```ts
 import { kitRoutes, type Options } from 'vite-plugin-kit-routes'
 
-import type { KIT_ROUTES } from '$lib/ROUTES'
+import type { KIT_ROUTES } from '#lib/ROUTES.js'
 
 export const _kitRoutesConfig: Options<KIT_ROUTES> = {
 	// ...

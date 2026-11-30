@@ -76,6 +76,9 @@ export const currentSp = () => {
   return record
 }`
 
+// split so svelte-package does not rewrite it to a relative path
+export const hashLib = ['#', 'lib'].join('')
+
 export const routeFn = `/* type helpers for route function */
 type NonFunctionKeys<T> = { [K in keyof T]: T[K] extends Function ? never : K }[keyof T]
 type FunctionKeys<T> = { [K in keyof T]: T[K] extends Function ? K : never }[keyof T]
@@ -92,7 +95,7 @@ export const routes = [
 /**
  * To be used like this: 
  * \`\`\`ts
- * import { route } from '$lib/ROUTES'
+ * import { route } from '${hashLib}/ROUTES.js'
  * 
  * route('site_id', { id: 1 })
  * \`\`\`

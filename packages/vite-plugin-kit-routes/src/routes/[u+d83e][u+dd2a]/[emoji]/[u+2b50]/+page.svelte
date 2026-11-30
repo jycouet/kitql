@@ -2,7 +2,7 @@
 	import { goto } from '$app/navigation'
 	import { page } from '$app/state'
 
-	import { route } from '$lib/ROUTES.js'
+	import { route } from '#lib/ROUTES.js'
 
 	const emojis = ['🚀', '🙏']
 </script>

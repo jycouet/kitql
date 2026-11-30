@@ -1,6 +1,6 @@
 import { json } from '@sveltejs/kit'
 
-import { createCorsWrapper } from '$lib/index.js'
+import { createCorsWrapper } from '#lib/index.js'
 
 const wrapper = createCorsWrapper({
 	origin: ['http://google.com', /trusted-domain/],

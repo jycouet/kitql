@@ -14,6 +14,9 @@
   "funding": "https://github.com/sponsors/jycouet",
   "homepage": "https://www.kitql.dev/",
   "type": "module",
+  "imports": {
+    "#lib/*": "./src/lib/*"
+  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/jycouet/kitql.git",

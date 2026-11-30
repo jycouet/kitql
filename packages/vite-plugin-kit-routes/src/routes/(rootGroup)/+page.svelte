@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { route } from '$lib/ROUTES.js'
+	import { route } from '#lib/ROUTES.js'
 
 	const list = [
 		{ lang: 'fr', caption: 'Français' },
