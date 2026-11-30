@@ -7,7 +7,7 @@ import { cyan, gray, green, italic, Log, red, stry0, yellow } from '@kitql/helpe
 import { dirname, getFilesUnder, read, write } from '@kitql/internals'
 
 import { getActionsOfServerPages, getMethodsOfServerFiles } from './ast.ts'
-import { appendSp, format, paramType, routeFn } from './format.ts'
+import { appendSp, format, hashLib, paramType, routeFn } from './format.ts'
 
 const groupsInPathRegex = /\/\([^)]*\)/g
 const groupsRegex = /\([^)]*\)/g
@@ -1164,7 +1164,7 @@ ${options?.exportObjects || options?.format?.includes('object') ? `export ` : ``
 *
 * Full example:
 * \`\`\`ts
-* import type { KIT_ROUTES } from '#lib/ROUTES'
+* import type { KIT_ROUTES } from '${hashLib}/ROUTES.js'
 * import { kitRoutes } from 'vite-plugin-kit-routes'
 *
 * kitRoutes<KIT_ROUTES>({
@@ -1333,7 +1333,7 @@ export function createBSkyIntent(msg: string[]) {
  * ---
  * Then, you can add the `ROUTES` type... It will be crazy good!
  * ```ts
- * import type { KIT_ROUTES } from '#lib/ROUTES'
+ * import type { KIT_ROUTES } from '#lib/ROUTES.js'
  * import { kitRoutes } from 'vite-plugin-kit-routes'
  *
  * kitRoutes<KIT_ROUTES>({

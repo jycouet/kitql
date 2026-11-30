@@ -48,7 +48,7 @@ import { Video } from 'accessible-astro-components'
 
 ```svelte
 <script lang="ts">
-	import { route } from '#lib/ROUTES'
+	import { route } from '#lib/ROUTES.js'
 </script>
 
 <!-- 🤞 before, hardcoded string, error prone -->
@@ -67,7 +67,7 @@ import { Video } from 'accessible-astro-components'
 
 ```svelte
 <script lang="ts">
-	import { route } from '#lib/ROUTES'
+	import { route } from '#lib/ROUTES.js'
 </script>
 
 <!-- 🤞 before, hardcoded string, error prone -->
@@ -81,7 +81,7 @@ import { Video } from 'accessible-astro-components'
 
 ```svelte
 <script lang="ts">
-	import { route } from '#lib/ROUTES'
+	import { route } from '#lib/ROUTES.js'
 </script>
 
 <!-- 🤞 before, hardcoded string, error prone -->
@@ -121,7 +121,7 @@ export default defineConfig({
 	import { enhance } from '$app/forms'
 	import { page } from '$app/stores'
 
-	import { route } from '#lib/ROUTES'
+	import { route } from '#lib/ROUTES.js'
 
 	const id = $page.params.id
 
@@ -141,7 +141,7 @@ export default defineConfig({
 
 ```svelte
 <script lang="ts">
-	import { route } from '#lib/ROUTES'
+	import { route } from '#lib/ROUTES.js'
 </script>
 
 <!-- 🤞 before, hardcoded string, error prone -->
@@ -170,7 +170,7 @@ Like this, you are able to have a central place to manage all your external link
 
 ```svelte
 <script lang="ts">
-	import { route } from '#lib/ROUTES'
+	import { route } from '#lib/ROUTES.js'
 </script>
 
 <!-- 🤞 before, hardcoded string, error prone -->
@@ -283,7 +283,7 @@ this structure:
 ```ts
 import { kitRoutes, type Options } from 'vite-plugin-kit-routes'
 
-import type { KIT_ROUTES } from '#lib/ROUTES'
+import type { KIT_ROUTES } from '#lib/ROUTES.js'
 
 export const _kitRoutesConfig: Options<KIT_ROUTES> = {
 	// ...

@@ -45,7 +45,7 @@ export default defineConfig({
 
 ```html
 <script lang="ts">
-  import { route } from '#lib/ROUTES'
+  import { route } from '#lib/ROUTES.js'
 </script>
 
 <a href={route('/about')}>About</a>

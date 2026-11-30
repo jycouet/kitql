@@ -202,7 +202,7 @@ export const routes = [
 /**
  * To be used like this: 
  * ```ts
- * import { route } from '#lib/ROUTES'
+ * import { route } from '#lib/ROUTES.js'
  * 
  * route('site_id', { id: 1 })
  * ```
@@ -227,7 +227,7 @@ type ExtractParamType<T extends (param: any) => any> = ExtractFnPredicate<T> ext
 *
 * Full example:
 * ```ts
-* import type { KIT_ROUTES } from '#lib/ROUTES'
+* import type { KIT_ROUTES } from '#lib/ROUTES.js'
 * import { kitRoutes } from 'vite-plugin-kit-routes'
 *
 * kitRoutes<KIT_ROUTES>({
