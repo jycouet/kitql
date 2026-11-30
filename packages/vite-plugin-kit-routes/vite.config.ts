@@ -1,5 +1,6 @@
 import adapter from '@sveltejs/adapter-auto'
 import { sveltekit } from '@sveltejs/kit/vite'
+import { svelteDevtools } from '@sveltejs/vite-devtools-svelte'
 import { vitePreprocess } from '@sveltejs/vite-plugin-svelte'
 import { defineConfig } from 'vitest/config'
 
@@ -162,6 +163,7 @@ export const _kitRoutesConfig: Options<KIT_ROUTES> = {
 
 export default defineConfig({
 	plugins: [
+		svelteDevtools(),
 		sveltekit({
 			adapter: adapter(),
 			preprocess: vitePreprocess(),
@@ -174,4 +176,5 @@ export default defineConfig({
 	test: {
 		include: ['src/**/*.spec.ts'],
 	},
+	devtools: { apply: 'serve', clientAuth: true },
 })

@@ -1,9 +1,11 @@
 import adapter from '@sveltejs/adapter-node'
 import { sveltekit } from '@sveltejs/kit/vite'
+import { svelteDevtools } from '@sveltejs/vite-devtools-svelte'
 import { defineConfig } from 'vitest/config'
 
 export default defineConfig({
 	plugins: [
+		svelteDevtools(),
 		sveltekit({
 			adapter: adapter(),
 			csrf: {
@@ -26,4 +28,5 @@ export default defineConfig({
 			origin: false,
 		},
 	},
+	devtools: { apply: 'serve', clientAuth: true },
 })
