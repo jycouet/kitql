@@ -1,7 +1,6 @@
 import e18e from '@e18e/eslint-plugin'
 import { includeIgnoreFile } from '@eslint/compat'
 import js from '@eslint/js'
-import prettier from 'eslint-config-prettier'
 import oxlint from 'eslint-plugin-oxlint'
 import pluginPnpm from 'eslint-plugin-pnpm'
 import svelte from 'eslint-plugin-svelte'
@@ -93,8 +92,6 @@ const othersRules = ({ svelteConfig } = {}) => {
 		},
 		...ts.configs.recommended,
 		...svelte.configs.recommended,
-		{ name: 'eslint/prettier', ...prettier },
-		...svelte.configs.prettier,
 		e18e?.configs?.recommended,
 		{
 			name: '@kitql:languages',
