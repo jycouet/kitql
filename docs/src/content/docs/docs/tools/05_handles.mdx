@@ -127,3 +127,24 @@ export const handle = sequence(
 ```
 
 This way, customers will never see the url `http://my.super.website/graphql`.
+
+Response headers from the target are forwarded as is. `tweakResponseHeaders(headers, { request, proxiedUrl })`
+lets you change them before they reach the client. You need it when the target serves compressed
+responses: on Node, `fetch` decodes the body but keeps `content-encoding`, so the browser tries to
+decode it again and fails.
+
+```ts
+handleProxies([
+	[
+		'/posthog',
+		{
+			to: 'https://eu.i.posthog.com',
+			tweakResponseHeaders(headers) {
+				headers.delete('content-encoding')
+				headers.delete('content-length')
+				return headers
+			},
+		},
+	],
+])
+```
