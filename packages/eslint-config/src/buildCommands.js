@@ -16,7 +16,6 @@ const MAX_ARGS_POSIX = 100_000
  * @property {boolean} format - format vs lint
  * @property {string} glob - target glob/files
  * @property {string} [pre] - prefix to prepend to commands ('', 'pnpm ', 'npm exec ')
- * @property {Partial<Record<'eslint' | 'oxlint' | 'oxfmt', string>>} [bins] - full command per tool, wins over `pre`
  * @property {string} [pathPrettierIgnore]
  * @property {string} [pathOxfmtrc]
  * @property {boolean} [allowUnmatched] - a list of explicit files may hold nothing lintable
@@ -26,9 +25,10 @@ const MAX_ARGS_POSIX = 100_000
  * @param {BuildOptions} opts
  */
 export function buildOxlintCmd(opts) {
-	const { tools, format, glob, pre = '', bins, allowUnmatched } = opts
+	const { tools, format, glob, pre = '', allowUnmatched } = opts
 	return (
-		(bins?.oxlint ?? pre + 'oxlint') +
+		pre +
+		`oxlint` +
 		`${tools.includes('tsgolint') ? ' --type-aware' : ''}` +
 		`${format ? ' --fix' : ''}` +
 		`${allowUnmatched ? ' --no-error-on-unmatched-pattern' : ''}` +
@@ -40,19 +40,18 @@ export function buildOxlintCmd(opts) {
  * @param {BuildOptions} opts
  */
 export function buildEslintCmd(opts) {
-	const { format, glob, pre = '', bins } = opts
-	return (
-		(bins?.eslint ?? pre + 'eslint') + ` --no-warn-ignored` + `${format ? ' --fix' : ''}` + ` ${glob}`
-	)
+	const { format, glob, pre = '' } = opts
+	return pre + `eslint --no-warn-ignored` + `${format ? ' --fix' : ''}` + ` ${glob}`
 }
 
 /**
  * @param {BuildOptions} opts
  */
 export function buildOxfmtCmd(opts) {
-	const { format, glob, pre = '', bins, pathPrettierIgnore, pathOxfmtrc } = opts
+	const { format, glob, pre = '', pathPrettierIgnore, pathOxfmtrc } = opts
 	return (
-		(bins?.oxfmt ?? pre + 'oxfmt') +
+		pre +
+		`oxfmt` +
 		(pathPrettierIgnore ? ` --ignore-path ${pathPrettierIgnore}` : '') +
 		(pathOxfmtrc ? ` --config ${pathOxfmtrc}` : '') +
 		`${format ? ' --write' : ' --check'}` +

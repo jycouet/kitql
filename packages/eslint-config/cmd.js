@@ -14,7 +14,6 @@ import {
 	buildOxlintCmd,
 	chunkFiles,
 } from './src/buildCommands.js'
-import { ownBins, ownTsgolint } from './src/ownBins.js'
 
 /** @type {('eslint' | 'oxlint' | 'tsgolint' | 'oxfmt')[]} */
 const TOOLS_ALL = ['eslint', 'oxlint', 'tsgolint', 'oxfmt']
@@ -46,8 +45,8 @@ const { values: options_cli, help } = parseCli({
 		prefix: {
 			type: 'string',
 			short: 'p',
-			default: 'own',
-			description: '"own" (bundled tools), "pnpm", "npm" or "none" (tools on PATH)',
+			default: 'none',
+			description: 'prefix by with "pnpm" or "npm" or "none"',
 		},
 	},
 })
@@ -60,7 +59,7 @@ if (options_cli.help) {
 const format = /** @type {boolean} */ (options_cli.format ?? false)
 const glob = /** @type {string} */ (options_cli.glob ?? '.')
 const verbose = /** @type {boolean} */ (options_cli.verbose ?? false)
-const pre = /** @type {string} */ (options_cli.prefix ?? 'own')
+const pre = /** @type {string} */ (options_cli.prefix ?? 'none')
 const tools = /** @type {typeof TOOLS_ALL} */ (
 	String(options_cli.tools ?? TOOLS_DEFAULT.join(',')).split(',')
 )
@@ -92,11 +91,6 @@ if (pre === 'npm') {
 	preToUse = 'pnpm '
 } else {
 	preToUse = ''
-}
-const bins = pre === 'own' ? ownBins() : {}
-if (pre === 'own' && tools.includes('tsgolint')) {
-	const tsgolint = ownTsgolint()
-	if (tsgolint) process.env.OXLINT_TSGOLINT_PATH ??= tsgolint
 }
 
 async function customSpawn(/** @type {string} */ cmd) {
@@ -314,7 +308,6 @@ async function runTargets(name, buildCmd) {
 			format,
 			glob: target,
 			pre: preToUse,
-			bins,
 			pathPrettierIgnore: pathPrettierIgnore ?? undefined,
 			pathOxfmtrc: pathOxfmtrc ?? undefined,
 			allowUnmatched: diffOnly,

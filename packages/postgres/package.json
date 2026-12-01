@@ -36,8 +36,8 @@
 		"worktree"
 	],
 	"scripts": {
-		"lint": "kitql-lint",
-		"lint:full": "kitql-lint -t eslint,oxlint,tsgolint,oxfmt",
+		"lint": "kitql-lint -p pnpm",
+		"lint:full": "kitql-lint -p pnpm -t eslint,oxlint,tsgolint,oxfmt",
 		"format": "kitql-lint --format",
 		"test": "vitest",
 		"test:ci": "vitest run --coverage"

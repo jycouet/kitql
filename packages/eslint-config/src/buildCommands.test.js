@@ -35,12 +35,6 @@ describe('buildOxlintCmd', () => {
 		expect(buildOxlintCmd({ ...base, pre: 'pnpm ' })).toBe('pnpm oxlint .')
 	})
 
-	it('bins win over prefix', () => {
-		expect(buildOxlintCmd({ ...base, pre: 'pnpm ', bins: { oxlint: 'node "x/oxlint"' } })).toBe(
-			'node "x/oxlint" .',
-		)
-	})
-
 	it('allowUnmatched tolerates a list without lintable files', () => {
 		expect(buildOxlintCmd({ ...base, allowUnmatched: true })).toBe(
 			'oxlint --no-error-on-unmatched-pattern .',
@@ -60,19 +54,9 @@ describe('buildEslintCmd', () => {
 	it('uses prefix', () => {
 		expect(buildEslintCmd({ ...base, pre: 'pnpm ' })).toBe('pnpm eslint --no-warn-ignored .')
 	})
-
-	it('uses bins', () => {
-		expect(buildEslintCmd({ ...base, bins: { eslint: 'node "x/eslint.js"' } })).toBe(
-			'node "x/eslint.js" --no-warn-ignored .',
-		)
-	})
 })
 
 describe('buildOxfmtCmd', () => {
-	it('uses bins', () => {
-		expect(buildOxfmtCmd({ ...base, bins: { oxfmt: 'node "x/oxfmt"' } })).toMatch(/^node "x\/oxfmt" /)
-	})
-
 	it('lint mode uses --check', () => {
 		const cmd = buildOxfmtCmd(base)
 		expect(cmd).toContain('--check')

@@ -24,8 +24,7 @@
 		"eslint.config.js",
 		"eslint.config.d.ts",
 		"helper/findFileOrUp.js",
-		"src/buildCommands.js",
-		"src/ownBins.js"
+		"src/buildCommands.js"
 	],
 	"keywords": [
 		"cli",
@@ -39,11 +38,31 @@
 		"format": "node ./cmd.js -f -t eslint,oxfmt,oxlint",
 		"format:example": "kitql-lint --format",
 		"inspector": "npx @eslint/config-inspector",
-		"lint": "node ./cmd.js --verbose",
-		"lint:full": "node ./cmd.js -t eslint,oxlint,tsgolint,oxfmt",
+		"lint": "node ./cmd.js --verbose -p none",
+		"lint:full": "node ./cmd.js -p none -t eslint,oxlint,tsgolint,oxfmt",
 		"lint:example": "kitql-lint",
 		"test": "vitest",
 		"test:ci": "vitest run --coverage"
+	},
+	"peerDependencies": {
+		"eslint": "catalog:linting",
+		"oxfmt": "catalog:linting-oxc",
+		"oxlint": "catalog:linting-oxc",
+		"oxlint-tsgolint": "catalog:linting-oxc"
+	},
+	"peerDependenciesMeta": {
+		"eslint": {
+			"optional": true
+		},
+		"oxfmt": {
+			"optional": true
+		},
+		"oxlint": {
+			"optional": true
+		},
+		"oxlint-tsgolint": {
+			"optional": true
+		}
 	},
 	"devDependencies": {
 		"@vitest/coverage-v8": "catalog:testing",
@@ -55,15 +74,11 @@
 		"@eslint/js": "catalog:linting",
 		"@kitql/helpers": "workspace:^",
 		"@typescript-eslint/parser": "catalog:linting",
-		"eslint": "catalog:linting",
 		"eslint-plugin-oxlint": "catalog:linting-oxc",
 		"eslint-plugin-pnpm": "catalog:linting",
 		"eslint-plugin-svelte": "catalog:linting",
 		"globals": "catalog:linting",
 		"jsonc-eslint-parser": "catalog:linting",
-		"oxfmt": "catalog:linting-oxc",
-		"oxlint": "catalog:linting-oxc",
-		"oxlint-tsgolint": "catalog:linting-oxc",
 		"typescript-eslint": "catalog:linting",
 		"yaml-eslint-parser": "catalog:linting"
 	},

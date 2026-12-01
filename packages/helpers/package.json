@@ -33,8 +33,8 @@
     "check:watch": "svelte-check --tsconfig ./tsconfig.json --watch",
     "test": "TZ=UTC vitest",
     "test:ci": "TZ=UTC vitest run --coverage",
-    "lint": "kitql-lint",
-    "lint:full": "kitql-lint -t eslint,oxlint,tsgolint,oxfmt",
+    "lint": "kitql-lint -p pnpm",
+    "lint:full": "kitql-lint -p pnpm -t eslint,oxlint,tsgolint,oxfmt",
     "format": "kitql-lint --format"
   },
   "devDependencies": {

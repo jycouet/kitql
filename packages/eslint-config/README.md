@@ -15,7 +15,7 @@ npm install @kitql/eslint-config --D
 
 ### tools
 
-One install: `kitql-lint` ships and runs all of them.
+`kitql-lint` orchestrates optional tools - install only what you want to use:
 
 | Tool      | What it does                                              |
 | --------- | --------------------------------------------------------- |
@@ -42,11 +42,6 @@ export default [...kitql({ oxlint: { enable: true } })]
 ```
 
 oxfmt formats `.svelte` (needs `svelte` installed) and sorts imports + tailwind classes.
-
-Editor extensions (ESLint, oxc) look for the tools in your own `package.json`: add `eslint`,
-`oxfmt`, `oxlint` as dev dependencies if you use them.
-
-`-p pnpm` / `-p npm` / `-p none` run your project's own tools instead.
 
 ### eslint config
 
