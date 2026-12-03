@@ -1,5 +1,11 @@
 # eslint-config-kitql
 
+## 0.10.4
+
+### Patch Changes
+
+- [#1405](https://github.com/jycouet/kitql/pull/1405) [`9be9331`](https://github.com/jycouet/kitql/commit/9be933178537415c261d3b7f07f219a2763cc016) Thanks [@jycouet](https://github.com/jycouet)! - drop unused `eslint-config-prettier` and `@types/eslint` dependencies
+
 ## 0.10.3
 
 ### Patch Changes

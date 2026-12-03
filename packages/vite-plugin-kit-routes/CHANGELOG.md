@@ -1,5 +1,11 @@
 # vite-plugin-kit-routes
 
+## 1.2.0
+
+### Minor Changes
+
+- [#1401](https://github.com/jycouet/kitql/pull/1401) [`c45cce0`](https://github.com/jycouet/kitql/commit/c45cce09d0b2dc08487359fa7b45e1600cc5c652) Thanks [@jycouet](https://github.com/jycouet)! - Generated `ROUTES.ts` and docs use `#lib/ROUTES.js` (Kit 3 subpath imports) instead of `$lib/ROUTES`
+
 ## 1.1.3
 
 ### Patch Changes
