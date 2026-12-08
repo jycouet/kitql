@@ -2,7 +2,7 @@ import { error, type RequestEvent } from '@sveltejs/kit'
 
 import { Log } from '@kitql/helpers'
 
-import type { OptionsByStringPath } from '../utils/paths.js'
+import { isUnderPath, type OptionsByStringPath } from '../utils/paths.js'
 import type { Handle } from './types.js'
 
 type MaybePromise<T> = T | Promise<T>
@@ -110,7 +110,7 @@ async function fetchMaybeProxiedRequest(
  */
 export function handleProxies(options: OptionsByStringPath<ProxyOptions>): Handle {
 	return async ({ event, resolve }) => {
-		const matchingPathAndOptions = options.find(([path]) => event.url.pathname.startsWith(path))
+		const matchingPathAndOptions = options.find(([path]) => isUnderPath(event.url.pathname, path))
 		if (!matchingPathAndOptions) {
 			return resolve(event)
 		}
@@ -132,7 +132,7 @@ export function handleProxies(options: OptionsByStringPath<ProxyOptions>): Handl
 		const url = new URL(request.url)
 		// If the requestHook returns a request with a different origin or a path not from this
 		// working prefix, perform the request as-is
-		if (url.origin !== event.url.origin || !url.pathname.startsWith(from)) {
+		if (url.origin !== event.url.origin || !isUnderPath(url.pathname, from)) {
 			return fetchMaybeProxiedRequest(event.fetch, request, { tweakResponseHeaders })
 		}
 
@@ -140,7 +140,14 @@ export function handleProxies(options: OptionsByStringPath<ProxyOptions>): Handl
 		const strippedPath = url.pathname.substring(from.length)
 		// build the new URL and request
 		const urlPath = `${to}${strippedPath}${url.search}`
-		const proxiedUrl = new URL(urlPath).toString()
-		return fetchMaybeProxiedRequest(event.fetch, request, { proxiedUrl, tweakResponseHeaders })
+		const proxiedUrl = new URL(urlPath)
+		// a `to` without path + `/.attacker.tld` would otherwise change the host
+		if (proxiedUrl.origin !== new URL(to).origin) {
+			error(400, 'Bad Request')
+		}
+		return fetchMaybeProxiedRequest(event.fetch, request, {
+			proxiedUrl: proxiedUrl.toString(),
+			tweakResponseHeaders,
+		})
 	}
 }
