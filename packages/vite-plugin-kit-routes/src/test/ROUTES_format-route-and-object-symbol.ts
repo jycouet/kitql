@@ -11,7 +11,7 @@
 export const PAGES = {
   "_ROOT": `/`,
   "base": (params?: { all?: (string | number) }) => {
-    return `/base${params?.['all'] ? `/${params?.['all']}`: ''}`
+    return `/base${params?.['all'] ? `/${encodeURIComponent(String(params?.['all']))}`: ''}`
   },
   "subGroup": `/subGroup`,
   "subGroup_user": `/subGroup/user`,
@@ -19,51 +19,51 @@ export const PAGES = {
     return `/subGroup2${appendSp({ 'first': params['first'] })}`
   },
   "contract": (params?: { lang?: ('fr' | 'en' | 'hu' | 'at' | string) }, sp?: Record<string, string | number>) => {
-    return `${params?.['lang'] ? `/${params?.['lang']}`: ''}/contract${appendSp(sp)}`
+    return `${params?.['lang'] ? `/${encodeURIComponent(String(params?.['lang']))}`: ''}/contract${appendSp(sp)}`
   },
   "contract_id": (params: { id: (string | number), lang?: ('fr' | 'en' | 'hu' | 'at' | string) }) => {
-    return `${params?.['lang'] ? `/${params?.['lang']}`: ''}/contract/${params['id']}`
+    return `${params?.['lang'] ? `/${encodeURIComponent(String(params?.['lang']))}`: ''}/contract/${encodeURIComponent(String(params['id']))}`
   },
   "gp_one": (params?: { lang?: ('fr' | 'en' | 'hu' | 'at' | string) }) => {
-    return `${params?.['lang'] ? `/${params?.['lang']}`: ''}/gp/one`
+    return `${params?.['lang'] ? `/${encodeURIComponent(String(params?.['lang']))}`: ''}/gp/one`
   },
   "gp_two": (params?: { lang?: ('fr' | 'en' | 'hu' | 'at' | string) }) => {
-    return `${params?.['lang'] ? `/${params?.['lang']}`: ''}/gp/two`
+    return `${params?.['lang'] ? `/${encodeURIComponent(String(params?.['lang']))}`: ''}/gp/two`
   },
   "main": (params?: { lang?: ('fr' | 'en' | 'hu' | 'at' | string) }) => {
-    return `${params?.['lang'] ? `/${params?.['lang']}`: ''}/main`
+    return `${params?.['lang'] ? `/${encodeURIComponent(String(params?.['lang']))}`: ''}/main`
   },
   "match_id_ab": (params: { id: (ExtractParamType<typeof import('../params/ab.ts').match>), lang?: ('fr' | 'en' | 'hu' | 'at' | string) }) => {
-    return `${params?.['lang'] ? `/${params?.['lang']}`: ''}/match/${params['id']}`
+    return `${params?.['lang'] ? `/${encodeURIComponent(String(params?.['lang']))}`: ''}/match/${encodeURIComponent(String(params['id']))}`
   },
   "match_id_int": (params: { id: (number), lang?: ('fr' | 'en' | 'hu' | 'at' | string) }) => {
-    return `${params?.['lang'] ? `/${params?.['lang']}`: ''}/match/${params['id']}`
+    return `${params?.['lang'] ? `/${encodeURIComponent(String(params?.['lang']))}`: ''}/match/${encodeURIComponent(String(params['id']))}`
   },
   "site": (params?: { lang?: ('fr' | 'en' | 'hu' | 'at' | string), limit?: (number) }, sp?: Record<string, string | number>) => {
-    return `${params?.['lang'] ? `/${params?.['lang']}`: ''}/site${appendSp({ ...sp, 'limit': params?.['limit'] })}`
+    return `${params?.['lang'] ? `/${encodeURIComponent(String(params?.['lang']))}`: ''}/site${appendSp({ ...sp, 'limit': params?.['limit'] })}`
   },
   "site_id": (params?: { lang?: ('fr' | 'hu' | undefined), id?: (string), limit?: (number), demo?: (string), 'da-sh'?: (string) }) => {
     params = params ?? {}
     params['lang'] = params['lang'] ?? "fr"; 
     params['id'] = params['id'] ?? "Vienna"; 
-    return `${params?.['lang'] ? `/${params?.['lang']}`: ''}/site/${params['id']}${appendSp({ 'limit': params['limit'], 'demo': params['demo'], 'da-sh': params['da-sh'] })}`
+    return `${params?.['lang'] ? `/${encodeURIComponent(String(params?.['lang']))}`: ''}/site/${encodeURIComponent(String(params['id']))}${appendSp({ 'limit': params['limit'], 'demo': params['demo'], 'da-sh': params['da-sh'] })}`
   },
   "site_contract_siteId_contractId": (params: { siteId: (string | number), contractId: (string | number), lang?: ('fr' | 'en' | 'hu' | 'at' | string), limit?: (number) }) => {
-    return `${params?.['lang'] ? `/${params?.['lang']}`: ''}/site_contract/${params['siteId']}-${params['contractId']}${appendSp({ 'limit': params['limit'] })}`
+    return `${params?.['lang'] ? `/${encodeURIComponent(String(params?.['lang']))}`: ''}/site_contract/${encodeURIComponent(String(params['siteId']))}-${encodeURIComponent(String(params['contractId']))}${appendSp({ 'limit': params['limit'] })}`
   },
   "u+d83e_u+dd2a": `/🤪`,
   "u+d83e_u+dd2a_emoji_u+2b50": (params: { emoji: (string | number) }) => {
-    return `/🤪/${params['emoji']}/⭐`
+    return `/🤪/${encodeURIComponent(String(params['emoji']))}/⭐`
   },
   "x+2e_well_known": `/.well-known`,
   "a_rest_z": (params: { rest: (string | number)[] }) => {
-    return `/a/${params['rest']?.join('/')}/z`
+    return `/a/${params['rest']?.map((s) => encodeURIComponent(String(s))).join('/')}/z`
   },
   "anchors": (params: { hash: ("section0" | "section1" | "section2" | "section3") }) => {
     return `/anchors${appendSp({ '__KIT_ROUTES_ANCHOR__': params['hash'] })}`
   },
   "anchors_id": (params: { id: (string | number), hash: ("section0" | "section1" | "section2" | "section3") }) => {
-    return `/anchors/${params['id']}${appendSp({ '__KIT_ROUTES_ANCHOR__': params['hash'] })}`
+    return `/anchors/${encodeURIComponent(String(params['id']))}${appendSp({ '__KIT_ROUTES_ANCHOR__': params['hash'] })}`
   },
   "lay_normal": `/lay/normal`,
   "lay_root_layout": `/lay/root-layout`,
@@ -83,19 +83,19 @@ export const SERVERS = {
   "GET server_func_get_and": `/server_func_get_and_`,
   "POST server_func_post": `/server_func_post`,
   "GET contract": (params?: { lang?: ('fr' | 'en' | 'hu' | 'at' | string) }) => {
-    return `${params?.['lang'] ? `/${params?.['lang']}`: ''}/contract`
+    return `${params?.['lang'] ? `/${encodeURIComponent(String(params?.['lang']))}`: ''}/contract`
   },
   "POST contract": (params?: { lang?: ('fr' | 'en' | 'hu' | 'at' | string) }) => {
-    return `${params?.['lang'] ? `/${params?.['lang']}`: ''}/contract`
+    return `${params?.['lang'] ? `/${encodeURIComponent(String(params?.['lang']))}`: ''}/contract`
   },
   "GET site": (params?: { lang?: ('fr' | 'en' | 'hu' | 'at' | string) }) => {
-    return `${params?.['lang'] ? `/${params?.['lang']}`: ''}/site`
+    return `${params?.['lang'] ? `/${encodeURIComponent(String(params?.['lang']))}`: ''}/site`
   },
   "GET x+2e_well_known": `/.well-known`,
   "GET api_graphql": `/api/graphql`,
   "POST api_graphql": `/api/graphql`,
   "GET data_errors_locale_json": (params: { locale: (string | number) }) => {
-    return `/data/errors/${params['locale']}.json`
+    return `/data/errors/${encodeURIComponent(String(params['locale']))}.json`
   }
 }
 
@@ -104,26 +104,26 @@ export const SERVERS = {
  */
 export const ACTIONS = {
   "default contract_id": (params: { id: (string | number), lang?: ('fr' | 'en' | 'hu' | 'at' | string), limit?: (number) }) => {
-    return `${params?.['lang'] ? `/${params?.['lang']}`: ''}/contract/${params['id']}${appendSp({ 'limit': params['limit'] })}`
+    return `${params?.['lang'] ? `/${encodeURIComponent(String(params?.['lang']))}`: ''}/contract/${encodeURIComponent(String(params['id']))}${appendSp({ 'limit': params['limit'] })}`
   },
   "create site": (params?: { lang?: ('fr' | 'en' | 'hu' | 'at' | string) }) => {
-    return `${params?.['lang'] ? `/${params?.['lang']}`: ''}/site?/create`
+    return `${params?.['lang'] ? `/${encodeURIComponent(String(params?.['lang']))}`: ''}/site?/create`
   },
   "u-p-d-a-t-e site": (params?: { lang?: ('fr' | 'en' | 'hu' | 'at' | string) }) => {
-    return `${params?.['lang'] ? `/${params?.['lang']}`: ''}/site?/u-p-d-a-t-e`
+    return `${params?.['lang'] ? `/${encodeURIComponent(String(params?.['lang']))}`: ''}/site?/u-p-d-a-t-e`
   },
   "update site_id": (params: { id: (string | number), lang?: ('fr' | 'en' | 'hu' | 'at' | string) }) => {
-    return `${params?.['lang'] ? `/${params?.['lang']}`: ''}/site/${params['id']}?/update`
+    return `${params?.['lang'] ? `/${encodeURIComponent(String(params?.['lang']))}`: ''}/site/${encodeURIComponent(String(params['id']))}?/update`
   },
   "delete site_id": (params: { id: (string | number), lang?: ('fr' | 'en' | 'hu' | 'at' | string) }) => {
-    return `${params?.['lang'] ? `/${params?.['lang']}`: ''}/site/${params['id']}?/delete`
+    return `${params?.['lang'] ? `/${encodeURIComponent(String(params?.['lang']))}`: ''}/site/${encodeURIComponent(String(params['id']))}?/delete`
   },
   "noSatisfies site_contract": (params?: { lang?: ('fr' | 'en' | 'hu' | 'at' | string) }) => {
-    return `${params?.['lang'] ? `/${params?.['lang']}`: ''}/site_contract?/noSatisfies`
+    return `${params?.['lang'] ? `/${encodeURIComponent(String(params?.['lang']))}`: ''}/site_contract?/noSatisfies`
   },
   "send site_contract_siteId_contractId": (params: { siteId: (string | number), contractId: (string | number), lang?: ('fr' | 'en' | 'hu' | 'at' | string), extra?: ('A' | 'B') }) => {
     params['extra'] = params['extra'] ?? "A"; 
-    return `${params?.['lang'] ? `/${params?.['lang']}`: ''}/site_contract/${params['siteId']}-${params['contractId']}?/send${appendSp({ 'extra': params['extra'] }, '&')}`
+    return `${params?.['lang'] ? `/${encodeURIComponent(String(params?.['lang']))}`: ''}/site_contract/${encodeURIComponent(String(params['siteId']))}-${encodeURIComponent(String(params['contractId']))}?/send${appendSp({ 'extra': params['extra'] }, '&')}`
   }
 }
 
@@ -133,12 +133,12 @@ export const ACTIONS = {
 export const LINKS = {
   "bluesky": `https://bsky.app/profile/jyc.dev`,
   "bluesky_post": (params: { did: (string | number), post_id: (string | number) }) => {
-    return `https://bsky.app/profile/${params['did']}/post/${params['post_id']}`
+    return `https://bsky.app/profile/${encodeURIComponent(String(params['did']))}/post/${encodeURIComponent(String(params['post_id']))}`
   },
   "gravatar": (params: { str: (string | number), s?: (number), d?: ("retro" | "identicon") }) => {
     params['s'] = params['s'] ?? 75; 
     params['d'] = params['d'] ?? "identicon"; 
-    return `https://www.gravatar.com/avatar/${params['str']}${appendSp({ 's': params['s'], 'd': params['d'] })}`
+    return `https://www.gravatar.com/avatar/${encodeURIComponent(String(params['str']))}${appendSp({ 's': params['s'], 'd': params['d'] })}`
   }
 }
 

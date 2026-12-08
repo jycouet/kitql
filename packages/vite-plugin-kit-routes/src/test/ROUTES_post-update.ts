@@ -11,52 +11,52 @@
 const PAGES = {
   "/": `/`,
   "/base": (params?: { all?: (string | number) }) => {
-    return `/base${params?.['all'] ? `/${params?.['all']}`: ''}`
+    return `/base${params?.['all'] ? `/${encodeURIComponent(String(params?.['all']))}`: ''}`
   },
   "/subGroup": `/subGroup`,
   "/subGroup/user": `/subGroup/user`,
   "/subGroup2": `/subGroup2`,
   "/contract": (params?: { lang?: (string | number) }) => {
-    return `${params?.['lang'] ? `/${params?.['lang']}`: ''}/contract`
+    return `${params?.['lang'] ? `/${encodeURIComponent(String(params?.['lang']))}`: ''}/contract`
   },
   "/contract/[id]": (params: { id: (string | number), lang?: (string | number) }) => {
-    return `${params?.['lang'] ? `/${params?.['lang']}`: ''}/contract/${params['id']}`
+    return `${params?.['lang'] ? `/${encodeURIComponent(String(params?.['lang']))}`: ''}/contract/${encodeURIComponent(String(params['id']))}`
   },
   "/gp/one": (params?: { lang?: (string | number) }) => {
-    return `${params?.['lang'] ? `/${params?.['lang']}`: ''}/gp/one`
+    return `${params?.['lang'] ? `/${encodeURIComponent(String(params?.['lang']))}`: ''}/gp/one`
   },
   "/gp/two": (params?: { lang?: (string | number) }) => {
-    return `${params?.['lang'] ? `/${params?.['lang']}`: ''}/gp/two`
+    return `${params?.['lang'] ? `/${encodeURIComponent(String(params?.['lang']))}`: ''}/gp/two`
   },
   "/main": (params?: { lang?: (string | number) }) => {
-    return `${params?.['lang'] ? `/${params?.['lang']}`: ''}/main`
+    return `${params?.['lang'] ? `/${encodeURIComponent(String(params?.['lang']))}`: ''}/main`
   },
   "/match/[id=ab]": (params: { id: (ExtractParamType<typeof import('../params/ab.ts').match>), lang?: (string | number) }) => {
-    return `${params?.['lang'] ? `/${params?.['lang']}`: ''}/match/${params['id']}`
+    return `${params?.['lang'] ? `/${encodeURIComponent(String(params?.['lang']))}`: ''}/match/${encodeURIComponent(String(params['id']))}`
   },
   "/match/[id=int]": (params: { id: (ExtractParamType<typeof import('../params/int.ts').match>), lang?: (string | number) }) => {
-    return `${params?.['lang'] ? `/${params?.['lang']}`: ''}/match/${params['id']}`
+    return `${params?.['lang'] ? `/${encodeURIComponent(String(params?.['lang']))}`: ''}/match/${encodeURIComponent(String(params['id']))}`
   },
   "/site": (params?: { lang?: (string | number) }) => {
-    return `${params?.['lang'] ? `/${params?.['lang']}`: ''}/site`
+    return `${params?.['lang'] ? `/${encodeURIComponent(String(params?.['lang']))}`: ''}/site`
   },
   "/site/[id]": (params: { id: (string | number), lang?: (string | number) }) => {
-    return `${params?.['lang'] ? `/${params?.['lang']}`: ''}/site/${params['id']}`
+    return `${params?.['lang'] ? `/${encodeURIComponent(String(params?.['lang']))}`: ''}/site/${encodeURIComponent(String(params['id']))}`
   },
   "/site_contract/[siteId]-[contractId]": (params: { siteId: (string | number), contractId: (string | number), lang?: (string | number) }) => {
-    return `${params?.['lang'] ? `/${params?.['lang']}`: ''}/site_contract/${params['siteId']}-${params['contractId']}`
+    return `${params?.['lang'] ? `/${encodeURIComponent(String(params?.['lang']))}`: ''}/site_contract/${encodeURIComponent(String(params['siteId']))}-${encodeURIComponent(String(params['contractId']))}`
   },
   "/[u+d83e][u+dd2a]": `/🤪`,
   "/[u+d83e][u+dd2a]/[emoji]/[u+2b50]": (params: { emoji: (string | number) }) => {
-    return `/🤪/${params['emoji']}/⭐`
+    return `/🤪/${encodeURIComponent(String(params['emoji']))}/⭐`
   },
   "/[x+2e]well-known": `/.well-known`,
   "/a/[...rest]/z": (params: { rest: (string | number)[] }) => {
-    return `/a/${params['rest']?.join('/')}/z`
+    return `/a/${params['rest']?.map((s) => encodeURIComponent(String(s))).join('/')}/z`
   },
   "/anchors": `/anchors`,
   "/anchors/[id]": (params: { id: (string | number) }) => {
-    return `/anchors/${params['id']}`
+    return `/anchors/${encodeURIComponent(String(params['id']))}`
   },
   "/lay/normal": `/lay/normal`,
   "/lay/root-layout": `/lay/root-layout`,
@@ -76,19 +76,19 @@ const SERVERS = {
   "GET /server_func_get_and_": `/server_func_get_and_`,
   "POST /server_func_post": `/server_func_post`,
   "GET /contract": (params?: { lang?: (string | number) }) => {
-    return `${params?.['lang'] ? `/${params?.['lang']}`: ''}/contract`
+    return `${params?.['lang'] ? `/${encodeURIComponent(String(params?.['lang']))}`: ''}/contract`
   },
   "POST /contract": (params?: { lang?: (string | number) }) => {
-    return `${params?.['lang'] ? `/${params?.['lang']}`: ''}/contract`
+    return `${params?.['lang'] ? `/${encodeURIComponent(String(params?.['lang']))}`: ''}/contract`
   },
   "GET /site": (params?: { lang?: (string | number) }) => {
-    return `${params?.['lang'] ? `/${params?.['lang']}`: ''}/site`
+    return `${params?.['lang'] ? `/${encodeURIComponent(String(params?.['lang']))}`: ''}/site`
   },
   "GET /[x+2e]well-known": `/.well-known`,
   "GET /api/graphql": `/api/graphql`,
   "POST /api/graphql": `/api/graphql`,
   "GET /data/errors/[locale].json": (params: { locale: (string | number) }) => {
-    return `/data/errors/${params['locale']}.json`
+    return `/data/errors/${encodeURIComponent(String(params['locale']))}.json`
   }
 }
 
@@ -97,25 +97,25 @@ const SERVERS = {
  */
 const ACTIONS = {
   "default /contract/[id]": (params: { id: (string | number), lang?: (string | number) }) => {
-    return `${params?.['lang'] ? `/${params?.['lang']}`: ''}/contract/${params['id']}`
+    return `${params?.['lang'] ? `/${encodeURIComponent(String(params?.['lang']))}`: ''}/contract/${encodeURIComponent(String(params['id']))}`
   },
   "create /site": (params?: { lang?: (string | number) }) => {
-    return `${params?.['lang'] ? `/${params?.['lang']}`: ''}/site?/create`
+    return `${params?.['lang'] ? `/${encodeURIComponent(String(params?.['lang']))}`: ''}/site?/create`
   },
   "u-p-d-a-t-e /site": (params?: { lang?: (string | number) }) => {
-    return `${params?.['lang'] ? `/${params?.['lang']}`: ''}/site?/u-p-d-a-t-e`
+    return `${params?.['lang'] ? `/${encodeURIComponent(String(params?.['lang']))}`: ''}/site?/u-p-d-a-t-e`
   },
   "update /site/[id]": (params: { id: (string | number), lang?: (string | number) }) => {
-    return `${params?.['lang'] ? `/${params?.['lang']}`: ''}/site/${params['id']}?/update`
+    return `${params?.['lang'] ? `/${encodeURIComponent(String(params?.['lang']))}`: ''}/site/${encodeURIComponent(String(params['id']))}?/update`
   },
   "delete /site/[id]": (params: { id: (string | number), lang?: (string | number) }) => {
-    return `${params?.['lang'] ? `/${params?.['lang']}`: ''}/site/${params['id']}?/delete`
+    return `${params?.['lang'] ? `/${encodeURIComponent(String(params?.['lang']))}`: ''}/site/${encodeURIComponent(String(params['id']))}?/delete`
   },
   "noSatisfies /site_contract": (params?: { lang?: (string | number) }) => {
-    return `${params?.['lang'] ? `/${params?.['lang']}`: ''}/site_contract?/noSatisfies`
+    return `${params?.['lang'] ? `/${encodeURIComponent(String(params?.['lang']))}`: ''}/site_contract?/noSatisfies`
   },
   "send /site_contract/[siteId]-[contractId]": (params: { siteId: (string | number), contractId: (string | number), lang?: (string | number) }) => {
-    return `${params?.['lang'] ? `/${params?.['lang']}`: ''}/site_contract/${params['siteId']}-${params['contractId']}?/send`
+    return `${params?.['lang'] ? `/${encodeURIComponent(String(params?.['lang']))}`: ''}/site_contract/${encodeURIComponent(String(params['siteId']))}-${encodeURIComponent(String(params['contractId']))}?/send`
   }
 }
 

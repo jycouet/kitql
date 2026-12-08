@@ -223,7 +223,7 @@ describe('fileToMetadata', () => {
             ],
             "strDefault": "",
             "strParams": "params?: { lang?: (string | number) }",
-            "strReturn": "\`\${params?.['lang'] ? \`/\${params?.['lang']}\`: '/'}\`",
+            "strReturn": "\`\${params?.['lang'] ? \`/\${encodeURIComponent(String(params?.['lang']))}\`: '/'}\`",
           },
         ]
       `)
@@ -251,7 +251,7 @@ describe('fileToMetadata', () => {
             ],
             "strDefault": "",
             "strParams": "params?: { lang?: (string | number) }",
-            "strReturn": "\`\${params?.['lang'] ? \`/\${params?.['lang']}\`: ''}/about\`",
+            "strReturn": "\`\${params?.['lang'] ? \`/\${encodeURIComponent(String(params?.['lang']))}\`: ''}/about\`",
           },
         ]
       `)
@@ -279,7 +279,7 @@ describe('fileToMetadata', () => {
             ],
             "strDefault": "",
             "strParams": "params?: { lang?: (string | number) }",
-            "strReturn": "\`/prefix-\${params?.['lang'] ? \`\${params?.['lang']}\`: ''}/about\`",
+            "strReturn": "\`/prefix-\${params?.['lang'] ? \`\${encodeURIComponent(String(params?.['lang']))}\`: ''}/about\`",
           },
         ]
       `)
@@ -329,13 +329,33 @@ describe('fileToMetadata', () => {
             ],
             "strDefault": "",
             "strParams": "params: { snapshot: (string | number), id: (string | number) }",
-            "strReturn": "\`/subscriptions/\${params['snapshot']}/\${params['id']}\`",
+            "strReturn": "\`/subscriptions/\${encodeURIComponent(String(params['snapshot']))}/\${encodeURIComponent(String(params['id']))}\`",
           },
         ]
       `)
 		} else {
 			expect('I should never be').toBe('here')
 		}
+	})
+})
+
+describe('generated path never starts with //', () => {
+	const build = async (key: string): Promise<(p: object) => string> => {
+		const [meta] = transformToMetadata(key, key, 'PAGES', {}, undefined)!
+		const code = `export default (params) => ${meta.strReturn}`
+		return (await import(`data:text/javascript,${encodeURIComponent(code)}`)).default
+	}
+
+	it('empty leading required param', async () => {
+		expect((await build('/[a]/[b]'))({ a: '', b: 'evil.tld' })).toBe('/evil.tld')
+	})
+
+	it('empty leading rest segment', async () => {
+		expect((await build('/[...rest]'))({ rest: ['', 'evil.tld'] })).toBe('/evil.tld')
+	})
+
+	it('after a dropped optional', async () => {
+		expect((await build('/[[lang]]/[id]/x'))({ id: '' })).toBe('/x')
 	})
 })
 
@@ -928,6 +948,36 @@ describe('run()', async () => {
 			params_shortened: [],
 		},
 		{
+			name: 'param is encoded',
+			kind: 'PAGES',
+			results: '/contract/..%2F..%2Fadmin%3Fx%3D1%23',
+			key_path: '/contract/[id]',
+			key_path_routeId: '/[[lang]]/contract/[id]',
+			key_symbol: 'contract_id',
+			params: [{ id: '../../admin?x=1#' }],
+			params_shortened: ['../../admin?x=1#'],
+		},
+		{
+			name: 'leading optional param stays on the host',
+			kind: 'PAGES',
+			results: '/%2Fevil.tld/contract',
+			key_path: '/contract',
+			key_path_routeId: '/[[lang]]/contract',
+			key_symbol: 'contract',
+			params: [{ lang: '/evil.tld' }],
+			params_shortened: [{ lang: '/evil.tld' }],
+		},
+		{
+			name: 'rest param segments are encoded',
+			kind: 'PAGES',
+			results: '/a/x%20y/b%3Fc/z',
+			key_path: '/a/[...rest]/z',
+			key_path_routeId: '/a/[...rest]/z',
+			key_symbol: 'a_rest_z',
+			params: [{ rest: ['x y', 'b?c'] }],
+			params_shortened: [['x y', 'b?c']],
+		},
+		{
 			name: 'nested groups',
 			kind: 'PAGES',
 			results: '/subGroup/user',
@@ -1120,6 +1170,16 @@ describe('run()', async () => {
 				else if (element.name === 'nested groups') {
 					expect(vars___not.PAGE_subGroup_user, element.name).toBe(element.results)
 					expect(vars_short.PAGE_subGroup_user, element.name).toBe(element.results)
+				}
+				//
+				else if (
+					element.name === 'param is encoded' ||
+					element.name === 'leading optional param stays on the host' ||
+					element.name === 'rest param segments are encoded'
+				) {
+					const name = `PAGE_${element.key_symbol}`
+					expect(vars___not[name](...element.params), element.name).toBe(element.results)
+					expect(vars_short[name](...element.params_shortened), element.name).toBe(element.results)
 				}
 				//
 				else {

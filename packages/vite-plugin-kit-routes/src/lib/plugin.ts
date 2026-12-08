@@ -17,6 +17,8 @@ const layoutInfoRegex = /@[^.]*\./
 const paramPatternRegex = /\[+([^\]]+)]+/g
 const trailingNewlineRegex = /\n$/
 const paramsExportRegex = /export\s+const\s+params\b|defineParams\(/
+// first non-optional segment is a required or rest param (not an `[x+2e]` / `[u+...]` escape)
+const leadingParamRegex = /^(?:\/\[\[[^\]]+\]\])*\/\[(?!\[|[ux]\+)/
 const matchExportRegex = /export\s+(?:const|let|function)\s+match\b|export\s*\{[^}]*\bmatch\b/
 
 // `base` is gone from `$app/paths` in Kit 3, `resolve` works on Kit >=2.26 and 3
@@ -616,12 +618,13 @@ export function buildMetadata(
 		toRet = `/`
 	}
 
+	const leadsWithParam = leadingParamRegex.test(toRet)
 	paramsFromPath.forEach((c) => {
 		const sMatcher = `${c.matcher ? `=${c.matcher}` : ''}`
 
 		// Very special case (only an optional param)
 		if (toRet === `/[[${c.name + sMatcher}]]`) {
-			toRet = `\${params?.['${c.name}'] ? \`/\${params?.['${c.name}']}\`: '/'}`
+			toRet = `\${params?.['${c.name}'] ? \`/\${encodeURIComponent(String(params?.['${c.name}']))}\`: '/'}`
 		} else {
 			// Always 2 cases, with "/" prefix and without
 			const cases = ['/', '']
@@ -629,20 +632,23 @@ export function buildMetadata(
 			cases.forEach((prefix) => {
 				toRet = toRet.replaceAll(
 					`${prefix}[[${c.name + sMatcher}]]`,
-					`\${params?.['${c.name}'] ? \`${prefix}\${params?.['${c.name}']}\`: ''}`,
+					`\${params?.['${c.name}'] ? \`${prefix}\${encodeURIComponent(String(params?.['${c.name}']))}\`: ''}`,
 				)
 			})
 
 			// Second -> params
 			cases.forEach((prefix) => {
-				toRet = toRet.replaceAll(`${prefix}[${c.name + sMatcher}]`, `${prefix}\${params['${c.name}']}`)
+				toRet = toRet.replaceAll(
+					`${prefix}[${c.name + sMatcher}]`,
+					`${prefix}\${encodeURIComponent(String(params['${c.name}']))}`,
+				)
 			})
 
 			// Third -> [...rest]
 			cases.forEach((prefix) => {
 				toRet = toRet.replaceAll(
 					`${prefix}[...${c.name + sMatcher}]`,
-					`${prefix}\${params['${c.name}']?.join('/')}`,
+					`${prefix}\${params['${c.name}']?.map((s) => encodeURIComponent(String(s))).join('/')}`,
 				)
 			})
 		}
@@ -777,6 +783,10 @@ export function buildMetadata(
 	let strReturn = `\`${completeToRet}${trailingSlashToUse}${actionsFormat}${fullSP}\``
 	for (let i = 0; i < specialNoParams.length; i++) {
 		strReturn = strReturn.replace(specialNoParams[i].name, specialNoParams[i].decoded!)
+	}
+	// an empty leading param would give `//host/...`, a protocol-relative URL
+	if (leadsWithParam) {
+		strReturn = `${strReturn}.replace(/^\\/{2,}/, '/')`
 	}
 	const strParams = params.join(', ')
 
