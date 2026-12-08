@@ -9,6 +9,8 @@ import { Server } from './server.js'
 
 const PREFIX = 'kitql-pg-test-'
 const OWNER = 'owner.pid'
+// inside the template data dir: moves with it atomically
+const TEMPLATE_PASSWORD = 'kitql-pg.password'
 
 // the data is thrown away at the end of the run: durability buys nothing, writes get ~2x faster
 const TEST_CONF = ['fsync = off', 'full_page_writes = off']
@@ -92,7 +94,7 @@ function pruneStale(binDir) {
  */
 function template(binDir) {
 	const hash = createHash('sha1')
-		.update(JSON.stringify([binDir, TEST_CONF]))
+		.update(JSON.stringify([binDir, TEST_CONF, 'scram']))
 		.digest('hex')
 		.slice(0, 8)
 	const dir = path.join(cacheRoot(), `test-cluster-${hash}`)
@@ -104,6 +106,7 @@ function template(binDir) {
 	const home = fs.mkdtempSync(`${dir}-`)
 	const pg = testServer(binDir, home)
 	pg.ensureCluster({ conf: TEST_CONF, quiet: true })
+	fs.copyFileSync(pg.passwordFile, path.join(pg.ctx.dataDir, TEMPLATE_PASSWORD))
 	try {
 		fs.renameSync(pg.ctx.dataDir, dir)
 	} catch (e) {
@@ -133,6 +136,7 @@ export async function startTestServer() {
 	fs.cpSync(template(binDir), pg.ctx.dataDir, { recursive: true })
 	// the copy is created with the umask (0755): postgres refuses to start on more than 0750
 	fs.chmodSync(pg.ctx.dataDir, 0o700)
+	fs.renameSync(path.join(pg.ctx.dataDir, TEMPLATE_PASSWORD), pg.passwordFile)
 	pg.start()
 
 	let stopped = false
