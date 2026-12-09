@@ -1,5 +1,11 @@
 # @kitql/internals
 
+## 0.11.8
+
+### Patch Changes
+
+- [#1407](https://github.com/jycouet/kitql/pull/1407) [`11e776d`](https://github.com/jycouet/kitql/commit/11e776d450b63f3ed104ca5e3f04e7d9e0ae7c37) Thanks [@jycouet](https://github.com/jycouet)! - Bump esrap to ^2.4.2
+
 ## 0.11.7
 
 ### Patch Changes

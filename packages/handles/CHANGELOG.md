@@ -1,5 +1,11 @@
 # @kitql/handles
 
+## 0.5.0
+
+### Minor Changes
+
+- [#1420](https://github.com/jycouet/kitql/pull/1420) [`1b59a00`](https://github.com/jycouet/kitql/commit/1b59a005cace27d957e11b91252ec2d5c779a9a1) Thanks [@jycouet](https://github.com/jycouet)! - Match string paths on a segment boundary (`/api` no longer matches `/api-x`) in `handleProxies`, `handleCsrf` and `handleCors`; `handleProxies` rejects a target outside the `to` origin
+
 ## 0.4.3
 
 ### Patch Changes
