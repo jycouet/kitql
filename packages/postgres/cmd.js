@@ -99,11 +99,24 @@ function label(ctx, db) {
  * @param {string} db
  */
 function syncEnv(pg, db) {
-	const res = syncEnvFile(pg.ctx.root, pg.port, db)
+	const res = syncEnvFile(pg.ctx.root, pg.port, db, pg.password())
 	if (res) {
 		log.info(`.env DATABASE_URL: ${res.from} -> ${cyan(db)} ${yellow('(restart your dev server)')}`)
 	} else {
 		printUrl(pg, db)
+	}
+}
+
+/**
+ * Servers made with `trust` (older kitql-pg) now require the password: this checkout's .env follows
+ * @param {Server} pg
+ */
+function ensureAuth(pg) {
+	if (pg.ensureAuth()) {
+		log.info(`Password now required ${gray(`(${pg.passwordFile})`)}`)
+	}
+	if (syncEnvFile(pg.ctx.root, pg.port, undefined, pg.password())) {
+		log.info(`.env DATABASE_URL: password updated ${yellow('(restart your dev server)')}`)
 	}
 }
 
@@ -135,10 +148,12 @@ function ready(pg, db, state) {
 async function up(pg, db) {
 	const created = pg.ensureCluster()
 	if (pg.isRunning()) {
+		ensureAuth(pg)
 		ready(pg, db, 'already running (started elsewhere)')
 		return 0
 	}
 	pg.start()
+	ensureAuth(pg)
 	ready(pg, db, created ? 'created, up and running' : 'up and running')
 	log.info(gray('Ctrl+C to stop'))
 

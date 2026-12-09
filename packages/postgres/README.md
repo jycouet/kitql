@@ -34,7 +34,7 @@ npm install @kitql/postgres -D
 ```bash
 kitql-pg up              # start the repo server (foreground, Ctrl+C stops it), from any worktree
 kitql-pg init            # create main's db (idempotent, timezone UTC; --tz Europe/Paris)
-kitql-pg url             # postgres://postgres:postgres@localhost:5435/myapp
+kitql-pg url             # postgres://postgres:<password>@localhost:5435/myapp
 kitql-pg status [--json] # web port, db, links, logs of this worktree, and the other worktrees
 kitql-pg ls              # list databases (* = the one this worktree uses)
 kitql-pg restore <file>  # .dump (pg_restore) or .sql (psql), all or nothing

@@ -1,4 +1,5 @@
 import { spawn, spawnSync } from 'node:child_process'
+import { randomBytes } from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
 
@@ -17,6 +18,7 @@ const NEW_LINE = /\r?\n/
 const VERSION = /(\d+)(?:\.\d+)?/
 const BUSY = /being accessed by other users/
 const PG_ENV = /^PG(HOST|PORT|USER|DATABASE|PASSWORD|SERVICE|DATA|OPTIONS)/
+const HBA_TRUST = /^(\s*(?:local|host)\s.*\s)trust(\s*)$/gm
 
 /** An error to show as-is (no stack) */
 export class PgError extends Error {}
@@ -32,6 +34,8 @@ export class Server {
 		this.ctx = ctx
 		// local `up --port` > package.json "kitql-pg".port > 5432
 		this.port = this.readState().port ?? config.port ?? DEFAULT_PORT
+		/** @type {string | undefined} */
+		this._password = undefined
 	}
 
 	/** @returns {{ port?: number }} */
@@ -53,9 +57,33 @@ export class Server {
 		)
 	}
 
+	get passwordFile() {
+		return path.join(this.ctx.home, 'password')
+	}
+
+	/** Random per server (a fixed one would be public): any local process could log in as superuser */
+	password() {
+		if (this._password) {
+			return this._password
+		}
+		fs.mkdirSync(this.ctx.home, { recursive: true })
+		try {
+			fs.writeFileSync(this.passwordFile, `${randomBytes(18).toString('base64url')}\n`, {
+				mode: 0o600,
+				flag: 'wx',
+			})
+		} catch (e) {
+			if (/** @type {NodeJS.ErrnoException} */ (e).code !== 'EEXIST') {
+				throw e
+			}
+		}
+		this._password = fs.readFileSync(this.passwordFile, 'utf-8').trim()
+		return this._password
+	}
+
 	/** @param {string} db */
 	url(db) {
-		return `postgres://${USER}:${USER}@${HOST}:${this.port}/${db}`
+		return `postgres://${USER}:${this.password()}@${HOST}:${this.port}/${db}`
 	}
 
 	/** @param {import('./binaries.js').PgTool} tool */
@@ -71,13 +99,14 @@ export class Server {
 	/**
 	 * @param {import('./binaries.js').PgTool} tool
 	 * @param {string[]} args
-	 * @param {{ capture?: boolean }} [opts]
+	 * @param {{ capture?: boolean, input?: string }} [opts]
 	 */
-	exec(tool, args, { capture = true } = {}) {
+	exec(tool, args, { capture = true, input } = {}) {
 		const res = spawnSync(this.tool(tool), args, {
 			encoding: 'utf-8',
-			env: clientEnv(),
+			env: clientEnv(this.password()),
 			stdio: capture ? 'pipe' : 'ignore',
+			input,
 		})
 		if (res.error) {
 			throw new PgError(`Could not run ${tool}: ${res.error.message}`)
@@ -95,7 +124,10 @@ export class Server {
 		const ignore = () => {}
 		process.on('SIGINT', ignore)
 		return new Promise((resolve, reject) => {
-			const child = spawn(this.tool(tool), args, { stdio: 'inherit', env: clientEnv() })
+			const child = spawn(this.tool(tool), args, {
+				stdio: 'inherit',
+				env: clientEnv(this.password()),
+			})
 			child.on('error', reject)
 			child.on('close', (code) => resolve(code ?? 1))
 		}).finally(() => process.off('SIGINT', ignore))
@@ -181,13 +213,15 @@ export class Server {
 		if (!quiet) {
 			log.info(`Creating the ${cyan(this.ctx.repo)} cluster in ${gray(this.ctx.dataDir)}`)
 		}
-		fs.mkdirSync(this.ctx.home, { recursive: true })
+		// initdb reads it from the file
+		this.password()
 		const args = [
 			'-D',
 			this.ctx.dataDir,
 			'-U',
 			USER,
-			'--auth=trust',
+			'--auth=scram-sha-256',
+			`--pwfile=${this.passwordFile}`,
 			'-E',
 			'UTF8',
 			'--no-instructions',
@@ -251,6 +285,31 @@ export class Server {
 					gray(tail(this.ctx.logFile, 15)),
 			)
 		}
+	}
+
+	/**
+	 * Clusters made with `trust` (older kitql-pg): set the password, then require it. Needs the
+	 * server running.
+	 */
+	ensureAuth() {
+		const hbaFile = path.join(this.ctx.dataDir, 'pg_hba.conf')
+		const hba = fs.readFileSync(hbaFile, 'utf-8')
+		const next = hba.replace(HBA_TRUST, '$1scram-sha-256$2')
+		if (next === hba) {
+			return false
+		}
+		// on stdin: no password in the process list
+		const res = this.exec('psql', ['-X', '-q', '-v', 'ON_ERROR_STOP=1', ...this.conn('postgres')], {
+			input:
+				`SET password_encryption = 'scram-sha-256';\n` +
+				`ALTER USER ${quoteIdent(USER)} PASSWORD ${quoteLiteral(this.password())};\n`,
+		})
+		if (res.status !== 0) {
+			throw new PgError(`Could not set the password: ${res.stderr.trim()}`)
+		}
+		fs.writeFileSync(hbaFile, next)
+		this.sql('SELECT pg_reload_conf()')
+		return true
 	}
 
 	stop() {
@@ -434,8 +493,11 @@ export class Server {
 	}
 }
 
-/** client env without PG* vars that could redirect the tools elsewhere */
-function clientEnv() {
+/**
+ * client env without PG* vars that could redirect the tools elsewhere
+ * @param {string} password
+ */
+function clientEnv(password) {
 	/** @type {Record<string, string | undefined>} */
 	const env = { ...process.env }
 	for (const key of Object.keys(env)) {
@@ -443,6 +505,7 @@ function clientEnv() {
 			delete env[key]
 		}
 	}
+	env.PGPASSWORD = password
 	return env
 }
 

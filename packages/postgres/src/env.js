@@ -8,15 +8,16 @@ const LOCAL_HOSTS = ['localhost', '127.0.0.1', '[::1]']
 const ENV_FILES = ['.env.local', '.env']
 
 /**
- * Point the `DATABASE_URL` of a .env content to another database of this server.
- * Only touches a url on localhost:<port> (never a remote / another project's db), keeps user,
- * password, host and query as they are.
+ * Point the `DATABASE_URL` of a .env content to another database of this server, with the
+ * server password (user `postgres` only). Only touches a url on localhost:<port> (never a remote /
+ * another project's db), keeps user, host and query as they are.
  * @param {string} content .env content
  * @param {number} port
- * @param {string} db
+ * @param {string | undefined} db undefined: keep the current one
+ * @param {string} [password]
  * @returns {{ content: string, from?: string, to?: string }}
  */
-export function setEnvDatabase(content, port, db) {
+export function setEnvDatabase(content, port, db, password) {
 	const match = DATABASE_URL_LINE.exec(content)
 	if (!match) {
 		return { content }
@@ -32,12 +33,17 @@ export function setEnvDatabase(content, port, db) {
 		return { content }
 	}
 	const from = url.pathname.slice(1)
-	if (from === db) {
+	const to = db ?? from
+	const newPassword = password !== undefined && url.username === 'postgres' ? password : undefined
+	if (from === to && (newPassword === undefined || url.password === newPassword)) {
 		return { content }
 	}
-	url.pathname = `/${db}`
+	url.pathname = `/${to}`
+	if (newPassword !== undefined) {
+		url.password = newPassword
+	}
 	const next = `${prefix}${quote}${url.toString()}${quote}${rest}`
-	return { content: content.replace(line, next), from, to: db }
+	return { content: content.replace(line, next), from, to }
 }
 
 /**
@@ -103,10 +109,11 @@ function editEnvFile(root, edit) {
  * `setEnvDatabase` on the env files of a checkout
  * @param {string | undefined} root
  * @param {number} port
- * @param {string} db
+ * @param {string | undefined} db
+ * @param {string} [password]
  */
-export function syncEnvFile(root, port, db) {
-	return editEnvFile(root, (content) => setEnvDatabase(content, port, db))
+export function syncEnvFile(root, port, db, password) {
+	return editEnvFile(root, (content) => setEnvDatabase(content, port, db, password))
 }
 
 /**

@@ -43,8 +43,12 @@ kitql-pg init    # in another terminal: create main's database
 ```sh
 ✔ myapp server up and running (PostgreSQL 18.6, port 5435, ~/code/myapp/.git/kitql-postgres/data)
   Database: myapp (main's db)
-  DATABASE_URL=postgres://postgres:postgres@localhost:5435/myapp
+  DATABASE_URL=postgres://postgres:<password>@localhost:5435/myapp
 ```
+
+The password is random per server (`.git/kitql-postgres/password`): other local processes cannot
+log in as superuser. A server made by an older version (no password) gets one on its next `up`,
+which also updates the checkout `.env`.
 
 `init` is idempotent and sets the database timezone to UTC. Want another one?
 `kitql-pg init --tz Europe/Paris`: it is kept by the next `init` and copied by `clone`.
@@ -104,7 +108,7 @@ there. `kitql-pg status` then tells what the worktree uses, and what the others 
 myapp · feat-gps ~/code/myapp-feat-gps
   web    http://localhost:5175  not running
   db     myapp_feat_gps (this worktree's own db) on port 5435  running
-         DATABASE_URL=postgres://postgres:postgres@localhost:5435/myapp_feat_gps
+         DATABASE_URL=postgres://postgres:<password>@localhost:5435/myapp_feat_gps
   link   http://localhost:5175/?login-as=admin
   logs   db: ~/code/myapp/.git/kitql-postgres/postgres.log
   worktrees (web port, db on port 5435):

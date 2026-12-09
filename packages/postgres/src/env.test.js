@@ -56,6 +56,21 @@ describe('setEnvDatabase', () => {
 	it('no change when already there', () => {
 		const env = 'DATABASE_URL=postgres://u@localhost:5435/app'
 		expect(setEnvDatabase(env, 5435, 'app')).toEqual({ content: env })
+		const pw = 'DATABASE_URL=postgres://postgres:s3cret@localhost:5435/app'
+		expect(setEnvDatabase(pw, 5435, 'app', 's3cret')).toEqual({ content: pw })
+	})
+
+	it('sets the server password of user postgres, keeps the db when not given', () => {
+		const res = setEnvDatabase(
+			'DATABASE_URL=postgres://postgres:postgres@localhost:5435/app',
+			5435,
+			undefined,
+			's3cret',
+		)
+		expect(res.content).toBe('DATABASE_URL=postgres://postgres:s3cret@localhost:5435/app')
+		expect(res).toMatchObject({ from: 'app', to: 'app' })
+		const other = 'DATABASE_URL=postgres://u:p@localhost:5435/app'
+		expect(setEnvDatabase(other, 5435, undefined, 's3cret')).toEqual({ content: other })
 	})
 })
 
