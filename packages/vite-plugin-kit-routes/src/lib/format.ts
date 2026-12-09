@@ -60,6 +60,11 @@ export const appendSp = (
 }
 
 /**
+ * Encode a path param, so a \`/\` or \`?\` in a value can't change the url
+ */
+export const encodeParam = (v: unknown) => encodeURIComponent(String(v))
+
+/**
  * get the current search params
  * 
  * Could be use like this:

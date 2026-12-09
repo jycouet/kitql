@@ -223,7 +223,7 @@ describe('fileToMetadata', () => {
             ],
             "strDefault": "",
             "strParams": "params?: { lang?: (string | number) }",
-            "strReturn": "\`\${params?.['lang'] ? \`/\${encodeURIComponent(String(params?.['lang']))}\`: '/'}\`",
+            "strReturn": "\`\${params?.['lang'] ? \`/\${encodeParam(params?.['lang'])}\`: '/'}\`",
           },
         ]
       `)
@@ -251,7 +251,7 @@ describe('fileToMetadata', () => {
             ],
             "strDefault": "",
             "strParams": "params?: { lang?: (string | number) }",
-            "strReturn": "\`\${params?.['lang'] ? \`/\${encodeURIComponent(String(params?.['lang']))}\`: ''}/about\`",
+            "strReturn": "\`\${params?.['lang'] ? \`/\${encodeParam(params?.['lang'])}\`: ''}/about\`",
           },
         ]
       `)
@@ -279,7 +279,7 @@ describe('fileToMetadata', () => {
             ],
             "strDefault": "",
             "strParams": "params?: { lang?: (string | number) }",
-            "strReturn": "\`/prefix-\${params?.['lang'] ? \`\${encodeURIComponent(String(params?.['lang']))}\`: ''}/about\`",
+            "strReturn": "\`/prefix-\${params?.['lang'] ? \`\${encodeParam(params?.['lang'])}\`: ''}/about\`",
           },
         ]
       `)
@@ -329,7 +329,7 @@ describe('fileToMetadata', () => {
             ],
             "strDefault": "",
             "strParams": "params: { snapshot: (string | number), id: (string | number) }",
-            "strReturn": "\`/subscriptions/\${encodeURIComponent(String(params['snapshot']))}/\${encodeURIComponent(String(params['id']))}\`",
+            "strReturn": "\`/subscriptions/\${encodeParam(params['snapshot'])}/\${encodeParam(params['id'])}\`",
           },
         ]
       `)
@@ -342,7 +342,7 @@ describe('fileToMetadata', () => {
 describe('generated path never starts with //', () => {
 	const build = async (key: string): Promise<(p: object) => string> => {
 		const [meta] = transformToMetadata(key, key, 'PAGES', {}, undefined)!
-		const code = `export default (params) => ${meta.strReturn}`
+		const code = `const encodeParam = (v) => encodeURIComponent(String(v))\nexport default (params) => ${meta.strReturn}`
 		return (await import(`data:text/javascript,${encodeURIComponent(code)}`)).default
 	}
 

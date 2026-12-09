@@ -624,7 +624,7 @@ export function buildMetadata(
 
 		// Very special case (only an optional param)
 		if (toRet === `/[[${c.name + sMatcher}]]`) {
-			toRet = `\${params?.['${c.name}'] ? \`/\${encodeURIComponent(String(params?.['${c.name}']))}\`: '/'}`
+			toRet = `\${params?.['${c.name}'] ? \`/\${encodeParam(params?.['${c.name}'])}\`: '/'}`
 		} else {
 			// Always 2 cases, with "/" prefix and without
 			const cases = ['/', '']
@@ -632,7 +632,7 @@ export function buildMetadata(
 			cases.forEach((prefix) => {
 				toRet = toRet.replaceAll(
 					`${prefix}[[${c.name + sMatcher}]]`,
-					`\${params?.['${c.name}'] ? \`${prefix}\${encodeURIComponent(String(params?.['${c.name}']))}\`: ''}`,
+					`\${params?.['${c.name}'] ? \`${prefix}\${encodeParam(params?.['${c.name}'])}\`: ''}`,
 				)
 			})
 
@@ -640,7 +640,7 @@ export function buildMetadata(
 			cases.forEach((prefix) => {
 				toRet = toRet.replaceAll(
 					`${prefix}[${c.name + sMatcher}]`,
-					`${prefix}\${encodeURIComponent(String(params['${c.name}']))}`,
+					`${prefix}\${encodeParam(params['${c.name}'])}`,
 				)
 			})
 
@@ -648,7 +648,7 @@ export function buildMetadata(
 			cases.forEach((prefix) => {
 				toRet = toRet.replaceAll(
 					`${prefix}[...${c.name + sMatcher}]`,
-					`${prefix}\${params['${c.name}']?.map((s) => encodeURIComponent(String(s))).join('/')}`,
+					`${prefix}\${params['${c.name}']?.map(encodeParam).join('/')}`,
 				)
 			})
 		}
