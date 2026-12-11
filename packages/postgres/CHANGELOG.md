@@ -1,5 +1,11 @@
 # @kitql/postgres
 
+## 0.4.0
+
+### Minor Changes
+
+- [#1420](https://github.com/jycouet/kitql/pull/1420) [`1b59a00`](https://github.com/jycouet/kitql/commit/1b59a005cace27d957e11b91252ec2d5c779a9a1) Thanks [@jycouet](https://github.com/jycouet)! - Require a random per-server password (`scram-sha-256`) instead of `trust`. An existing server switches on its next `kitql-pg up`, which updates the checkout `.env` `DATABASE_URL` (other worktrees: `kitql-pg url`)
+
 ## 0.3.1
 
 ### Patch Changes

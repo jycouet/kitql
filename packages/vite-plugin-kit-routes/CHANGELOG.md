@@ -1,5 +1,13 @@
 # vite-plugin-kit-routes
 
+## 1.2.0
+
+### Minor Changes
+
+- [#1420](https://github.com/jycouet/kitql/pull/1420) [`1b59a00`](https://github.com/jycouet/kitql/commit/1b59a005cace27d957e11b91252ec2d5c779a9a1) Thanks [@jycouet](https://github.com/jycouet)! - Encode path params with `encodeURIComponent` (pass raw values, not pre-encoded ones) and never return a path starting with `//`
+
+- [#1401](https://github.com/jycouet/kitql/pull/1401) [`c45cce0`](https://github.com/jycouet/kitql/commit/c45cce09d0b2dc08487359fa7b45e1600cc5c652) Thanks [@jycouet](https://github.com/jycouet)! - Generated `ROUTES.ts` and docs use `#lib/ROUTES.js` (Kit 3 subpath imports) instead of `$lib/ROUTES`
+
 ## 1.1.3
 
 ### Patch Changes
