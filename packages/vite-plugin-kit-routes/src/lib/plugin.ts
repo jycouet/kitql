@@ -534,6 +534,7 @@ export const transformToMetadata = (
 					'',
 					toRet,
 					options,
+					io,
 				),
 			)
 		} else {
@@ -549,6 +550,7 @@ export const transformToMetadata = (
 						`?/${action}`,
 						toRet,
 						options,
+						io,
 					),
 				)
 			})
@@ -571,6 +573,7 @@ export const transformToMetadata = (
 						``,
 						toRet,
 						options,
+						io,
 					),
 				)
 			})
@@ -587,6 +590,7 @@ export const transformToMetadata = (
 				'',
 				toRet,
 				options,
+				io,
 			),
 		)
 	}
@@ -603,6 +607,7 @@ export function buildMetadata(
 	actionsFormat: string,
 	toRet: string,
 	o: Options,
+	io: Io = diskIo,
 ) {
 	const options = getDefaultOption(o)
 	// custom conf
@@ -615,7 +620,7 @@ export function buildMetadata(
 		customConf = viteCustomPathConfig[keyToUse]
 	}
 
-	const rawParamsFromPath = extractParamsFromPath(originalValue, options)
+	const rawParamsFromPath = extractParamsFromPath(originalValue, options, io)
 	const paramsFromPath = rawParamsFromPath.filter((c) => c.isEncoded === undefined)
 	const specialNoParams = rawParamsFromPath.filter((c) => c.isEncoded !== undefined)
 
@@ -843,6 +848,7 @@ function matcherType(
 	options: Options,
 	relToParams: string,
 	name: string,
+	io: Io,
 ): Pick<Param, 'type' | 'needExtractParamType'> {
 	const pathParams = options.path_params!
 	const legacy = {
@@ -852,7 +858,7 @@ function matcherType(
 	}
 	// Content check: a Kit 3 app may keep a helper file named like a matcher, without `match`
 	const matcherFile = [`${pathParams}/${name}.ts`, `${pathParams}/${name}.js`]
-	if (matcherFile.some((p) => matchExportRegex.test(read(p) ?? ''))) {
+	if (matcherFile.some((p) => matchExportRegex.test(io.readFile(p) ?? ''))) {
 		return legacy
 	}
 
@@ -863,7 +869,7 @@ function matcherType(
 		`${pathParams}.js`,
 		`${pathParams}/index.ts`,
 		`${pathParams}/index.js`,
-	].find((p) => paramsExportRegex.test(read(p) ?? ''))
+	].find((p) => paramsExportRegex.test(io.readFile(p) ?? ''))
 	if (!entry) {
 		return legacy
 	}
@@ -877,7 +883,7 @@ function matcherType(
 	}
 }
 
-export function extractParamsFromPath(path: string, o: Options): Param[] {
+export function extractParamsFromPath(path: string, o: Options, io: Io = diskIo): Param[] {
 	const options = getDefaultOption(o)
 	paramPatternRegex.lastIndex = 0
 	let params: Param[] = []
@@ -897,7 +903,7 @@ export function extractParamsFromPath(path: string, o: Options): Param[] {
 				matcher: matcher[1],
 				fromPath: true,
 				isArray,
-				...matcherType(options, relToParams, matcher[1]),
+				...matcherType(options, relToParams, matcher[1], io),
 			})
 		} else {
 			params.push({

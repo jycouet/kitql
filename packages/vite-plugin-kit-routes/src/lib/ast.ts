@@ -1,5 +1,5 @@
 import { cyan, red, yellow } from '@kitql/helpers'
-import { parse, read, walk } from '@kitql/internals'
+import { parse, walk } from '@kitql/internals'
 
 import { log } from './plugin.ts'
 

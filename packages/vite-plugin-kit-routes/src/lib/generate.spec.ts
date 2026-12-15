@@ -40,4 +40,18 @@ describe('generateRoutes', () => {
 		})
 		expect(code).toContain('"save /form": `/form?/save`')
 	})
+
+	it('reads Kit 3 param matchers through readFile', () => {
+		const sources: Record<string, string> = {
+			'src/params.ts': 'export const params = defineParams({ slug })',
+		}
+		const { code } = generateRoutes({
+			files: ['item/[id=slug]/+page.svelte'],
+			readFile: (p) => sources[p],
+			options: {},
+		})
+		expect(code).toContain(
+			"id: (import('@sveltejs/kit/params').MatcherParam<(typeof import('../params.ts').params)['slug']>)",
+		)
+	})
 })
