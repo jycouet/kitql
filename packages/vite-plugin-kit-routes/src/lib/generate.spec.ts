@@ -41,6 +41,26 @@ describe('generateRoutes', () => {
 		expect(code).toContain('"save /form": `/form?/save`')
 	})
 
+	it('returns option problems as diagnostics, still generating the code', () => {
+		const { code, diagnostics } = generateRoutes({
+			files: ['site/[id]/+page.svelte'],
+			readFile: noFiles,
+			options: {
+				PAGES: {
+					'/nope': {},
+					'/site/[id]': { params: { other: { type: 'string' } } },
+				},
+			},
+		})
+		expect(code).toContain('"/site/[id]"')
+		expect(diagnostics.map((d) => d.level)).toEqual(['error', 'error'])
+		expect(diagnostics[0].message).toContain('PAGES.')
+		expect(diagnostics[0].message).toContain('/nope')
+		expect(diagnostics[0].message).toContain("as this path doesn't exist!")
+		expect(diagnostics[1].message).toContain('other')
+		expect(diagnostics[1].message).toContain("as this param doesn't exist!")
+	})
+
 	it('reads Kit 3 param matchers through readFile', () => {
 		const sources: Record<string, string> = {
 			'src/params.ts': 'export const params = defineParams({ slug })',
