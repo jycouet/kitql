@@ -83,7 +83,8 @@ export class Server {
 
 	/** @param {string} db */
 	url(db) {
-		return `postgres://${USER}:${this.password()}@${HOST}:${this.port}/${db}`
+		// the password file can be edited by hand
+		return `postgres://${USER}:${encodeURIComponent(this.password())}@${HOST}:${this.port}/${db}`
 	}
 
 	/** @param {import('./binaries.js').PgTool} tool */

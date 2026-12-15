@@ -9,6 +9,15 @@ type MaybePromise<T> = T | Promise<T>
 
 const log = new Log('handleProxies')
 
+// not `URL.parse`: Node 18 is still supported
+function originOf(value: string) {
+	try {
+		return new URL(value).origin
+	} catch {
+		return undefined
+	}
+}
+
 export interface ProxyOptions {
 	to: string
 	requestHook?: (event: RequestEvent) => MaybePromise<Request>
@@ -118,7 +127,8 @@ export function handleProxies(options: OptionsByStringPath<ProxyOptions>): Handl
 		const [from, { to, requestHook, tweakResponseHeaders }] = matchingPathAndOptions
 		const origin = event.request.headers.get('Origin')
 		// reject requests that don't come from the webapp, to avoid your proxy being abused.
-		if (!origin || new URL(origin).origin !== event.url.origin) {
+		// `Origin: null` (sandboxed iframes, privacy redirects) must be a 403, not a throw
+		if (!origin || originOf(origin) !== event.url.origin) {
 			error(403, 'Forbidden')
 		}
 
