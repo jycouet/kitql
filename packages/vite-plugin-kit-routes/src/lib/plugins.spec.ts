@@ -370,6 +370,7 @@ describe('getFilesUnder', () => {
 			  "bin.spec.ts",
 			  "bin.ts",
 			  "format.ts",
+			  "generate.spec.ts",
 			  "index.ts",
 			  "plugin.ts",
 			  "plugins.spec.ts",
