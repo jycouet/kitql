@@ -15,4 +15,29 @@ describe('generateRoutes', () => {
 		expect(code).toContain('"/contract/[id]": (params: { id: (string | number) }) => {')
 		expect(code).toContain("return `/contract/${encodeParam(params['id'])}`")
 	})
+
+	it('reads server methods through readFile', () => {
+		const sources: Record<string, string> = {
+			'src/routes/in-memory/+server.ts': 'export const GET = () => {}\nexport function POST() {}',
+		}
+		const { code } = generateRoutes({
+			files: ['in-memory/+server.ts'],
+			readFile: (p) => sources[p],
+			options: {},
+		})
+		expect(code).toContain('"GET /in-memory": `/in-memory`')
+		expect(code).toContain('"POST /in-memory": `/in-memory`')
+	})
+
+	it('reads form actions through readFile', () => {
+		const sources: Record<string, string> = {
+			'src/routes/form/+page.server.ts': 'export const actions = { save: async () => {} }',
+		}
+		const { code } = generateRoutes({
+			files: ['form/+page.svelte', 'form/+page.server.ts'],
+			readFile: (p) => sources[p],
+			options: {},
+		})
+		expect(code).toContain('"save /form": `/form?/save`')
+	})
 })

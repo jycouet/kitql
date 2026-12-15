@@ -1,15 +1,13 @@
 import { cyan, red, yellow } from '@kitql/helpers'
 import { parse, read, walk } from '@kitql/internals'
 
-import { log, routes_path } from './plugin.ts'
+import { log } from './plugin.ts'
 
-export const getMethodsOfServerFiles = (pathFile: string) => {
-	const fullPath = `${routes_path()}${pathFile}/${'+server.ts'}`
-	const code = read(fullPath)
-
+/** `fullPath` only labels errors */
+export const getMethodsOfServerFiles = (code: string | null | undefined, fullPath: string) => {
 	const exportedNames: string[] = []
 	try {
-		const codeParsed = parse(code)
+		const codeParsed = parse(code ?? null)
 		walk(codeParsed.program, {
 			enter(node) {
 				if (node.type === 'ExportNamedDeclaration') {
@@ -58,16 +56,17 @@ export const getMethodsOfServerFiles = (pathFile: string) => {
 	return exportedNames
 }
 
-export const getActionsOfServerPages = (pathFile: string) => {
-	const pathToFile = `${pathFile}/+page.server.ts`
-	const fullPath = `${routes_path()}${pathFile}/${'+page.server.ts'}`
-	const code = read(fullPath)
-
+/** `pathToFile` / `fullPath` only label errors */
+export const getActionsOfServerPages = (
+	code: string | null | undefined,
+	pathToFile: string,
+	fullPath: string,
+) => {
 	let withLoad = false
 
 	let actions: string[] = []
 	try {
-		const codeParsed = parse(code)
+		const codeParsed = parse(code ?? null)
 		walk(codeParsed.program, {
 			enter(node) {
 				if (node.type === 'ExportNamedDeclaration') {

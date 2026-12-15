@@ -397,14 +397,29 @@ type MetadataToWrite = {
 
 export type KindOfObject = 'PAGES' | 'SERVERS' | 'ACTIONS' | 'LINKS'
 
-const getMetadata = (files: string[], type: KindOfObject, o: Options, withAppendSp?: boolean) => {
+/** Project-relative path (e.g. `src/routes/api/+server.ts`) -> content, nullish when missing */
+export type ReadFile = (path: string) => string | null | undefined
+
+type Io = { readFile: ReadFile }
+const diskIo: Io = { readFile: read }
+
+// server files are read here, whatever `options.routes_path` says (kept as before)
+const serverFilesDir = 'src/routes'
+
+const getMetadata = (
+	files: string[],
+	type: KindOfObject,
+	o: Options,
+	withAppendSp: boolean | undefined,
+	io: Io,
+) => {
 	const options = getDefaultOption(o)
 	const useWithAppendSp = withAppendSp && options?.extra_search_params === 'with'
 
 	if (type === 'LINKS') {
 		const toRet = Object.entries(options?.LINKS ?? {}).flatMap((c) => {
 			const hrefToUse = typeof c[1] === 'string' ? c[1] : c[1].href
-			return transformToMetadata(c[0], hrefToUse, type, options, useWithAppendSp)
+			return transformToMetadata(c[0], hrefToUse, type, options, useWithAppendSp, io)
 		})
 		return toRet.filter((c) => c !== null) as MetadataToWrite[]
 	}
@@ -430,7 +445,9 @@ const getMetadata = (files: string[], type: KindOfObject, o: Options, withAppend
 		})
 		// Keep the sorting at this level, it will make more sense
 		.sort()
-		.flatMap((original) => transformToMetadata(original, original, type, options, useWithAppendSp))
+		.flatMap((original) =>
+			transformToMetadata(original, original, type, options, useWithAppendSp, io),
+		)
 
 	// First find all duplicates
 	const duplicates = toRet.filter(
@@ -485,6 +502,7 @@ export const transformToMetadata = (
 	type: KindOfObject,
 	options: Options,
 	useWithAppendSp: boolean | undefined,
+	io: Io = diskIo,
 ): MetadataToWrite[] => {
 	const keyToUse = formatKey(original, options)
 	const toRet = rmvGroups(originalValue)
@@ -496,7 +514,12 @@ export const transformToMetadata = (
 	}
 
 	if (type === 'ACTIONS') {
-		const { actions } = getActionsOfServerPages(originalValue)
+		const pathFile = `${serverFilesDir}${originalValue}/+page.server.ts`
+		const { actions } = getActionsOfServerPages(
+			io.readFile(pathFile),
+			`${originalValue}/+page.server.ts`,
+			pathFile,
+		)
 		if (actions.length === 0) {
 			// Nothing to do
 		} else if (actions.length === 1 && actions[0] === 'default') {
@@ -531,7 +554,8 @@ export const transformToMetadata = (
 			})
 		}
 	} else if (type === 'SERVERS') {
-		const methods = getMethodsOfServerFiles(originalValue)
+		const pathFile = `${serverFilesDir}${originalValue}/+server.ts`
+		const methods = getMethodsOfServerFiles(io.readFile(pathFile), pathFile)
 		if (methods.length === 0) {
 			return []
 		} else {
@@ -1021,9 +1045,6 @@ const arrayToRecord = (arr?: string[]) => {
 	return `: Record<string, never>`
 }
 
-/** Project-relative path (e.g. `src/routes/api/+server.ts`) -> content, nullish when missing */
-export type ReadFile = (path: string) => string | null | undefined
-
 /**
  * The generated ROUTES file for a list of route files (relative to the routes folder), with no
  * file system access of its own: every read goes through `readFile`.
@@ -1038,12 +1059,13 @@ export const generateRoutes = ({
 	options?: Options
 }) => {
 	const options = getDefaultOption(o)
+	const io: Io = { readFile }
 
 	const objTypes: { type: KindOfObject; files: MetadataToWrite[] }[] = [
-		{ type: 'PAGES', files: getMetadata(files, 'PAGES', options, true) },
-		{ type: 'SERVERS', files: getMetadata(files, 'SERVERS', options, true) },
-		{ type: 'ACTIONS', files: getMetadata(files, 'ACTIONS', options, false) },
-		{ type: 'LINKS', files: getMetadata(files, 'LINKS', options, false) },
+		{ type: 'PAGES', files: getMetadata(files, 'PAGES', options, true, io) },
+		{ type: 'SERVERS', files: getMetadata(files, 'SERVERS', options, true, io) },
+		{ type: 'ACTIONS', files: getMetadata(files, 'ACTIONS', options, false, io) },
+		{ type: 'LINKS', files: getMetadata(files, 'LINKS', options, false, io) },
 	]
 
 	let needExtractParamType = false
