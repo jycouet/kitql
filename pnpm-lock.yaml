@@ -127,8 +127,8 @@ catalogs:
       version: 7.0.2008
   remult:
     remult:
-      specifier: 3.5.0
-      version: 3.5.0
+      specifier: 3.5.1
+      version: 3.5.1
   svelte:
     svelte:
       specifier: 5.59.1
@@ -656,7 +656,7 @@ importers:
         version: 0.3.1
       remult:
         specifier: catalog:remult
-        version: 3.5.0
+        version: 3.5.1
       svelte:
         specifier: catalog:svelte
         version: 5.59.1(@typescript-eslint/types@8.74.0)
@@ -4190,8 +4190,8 @@ packages:
   remark-directive@4.0.0:
     resolution: {integrity: sha512-7sxn4RfF1o3izevPV1DheyGDD6X4c9hrGpfdUpm7uC++dqrnJxIZVkk7CoKqcLm0VUMAuOol7Mno3m6g8cfMuA==}
 
-  remult@3.5.0:
-    resolution: {integrity: sha512-oridPGXzyqEU0tI3gWZI1lQ6Eg1FE5ovw1TJZWtX8/YtKVnBOhFmm/zHvF71AZeFr8toVAceWtGjmSwNTM3j9w==}
+  remult@3.5.1:
+    resolution: {integrity: sha512-HnjIlKtlfsgAMu6SSTWahXaiagKoqbGomUD85FTsk0xGfiZamKBTmNR/JnD8KaQifYQOqk/y4/EBRvFu0ZU64Q==}
     peerDependencies:
       '@duckdb/node-api': '>=1.3.2-alpha.26'
       '@libsql/client': '>=0.5.6'
@@ -8120,7 +8120,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  remult@3.5.0:
+  remult@3.5.1:
     dependencies:
       tslib: 2.9.1
 
