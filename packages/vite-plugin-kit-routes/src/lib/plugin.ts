@@ -7,7 +7,7 @@ import { cyan, gray, green, italic, Log, red, stry0, yellow } from '@kitql/helpe
 import { dirname, getFilesUnder, read, write } from '@kitql/internals'
 
 import { getActionsOfServerPages, getMethodsOfServerFiles } from './ast.ts'
-import { appendSp, format, hashLib, paramType, routeFn } from './format.ts'
+import { appendSp, format, hashLib, oneLeadingSlash, paramType, routeFn } from './format.ts'
 
 const groupsInPathRegex = /\/\([^)]*\)/g
 const groupsRegex = /\([^)]*\)/g
@@ -814,7 +814,7 @@ function buildMetadata(
 	}
 	// an empty leading param would give `//host/...`, a protocol-relative URL
 	if (leadsWithParam) {
-		strReturn = `${strReturn}.replace(/^\\/{2,}/, '/')`
+		strReturn = `oneLeadingSlash(${strReturn})`
 	}
 	const strParams = params.join(', ')
 
@@ -1183,6 +1183,10 @@ ${options?.exportObjects || options?.format?.includes('object') ? `export ` : ``
 		...(options?.format?.includes('route') ? [format({ left: 0 }, routeFn)] : []),
 
 		...(needExtractParamType ? [format({ left: 0 }, paramType)] : []),
+
+		...(objTypes.some((c) => c.files.some((d) => d.strReturn.startsWith('oneLeadingSlash(')))
+			? [format({ left: 0 }, oneLeadingSlash)]
+			: []),
 
 		// types
 		`/**

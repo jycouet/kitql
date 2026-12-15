@@ -84,6 +84,12 @@ export const currentSp = () => {
 // split so svelte-package does not rewrite it to a relative path
 export const hashLib = ['#', 'lib'].join('')
 
+export const oneLeadingSlash = `/**
+ * An empty leading param would give \`//host/...\`, a protocol-relative URL
+ */
+const REGEX_LEADING_SLASHES = /^\\/{2,}/
+const oneLeadingSlash = (url: string) => url.replace(REGEX_LEADING_SLASHES, '/')`
+
 export const routeFn = `/* type helpers for route function */
 type NonFunctionKeys<T> = { [K in keyof T]: T[K] extends Function ? never : K }[keyof T]
 type FunctionKeys<T> = { [K in keyof T]: T[K] extends Function ? K : never }[keyof T]

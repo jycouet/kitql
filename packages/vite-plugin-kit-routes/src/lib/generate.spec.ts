@@ -252,6 +252,39 @@ describe('optional params', () => {
 })
 
 describe('generated path never starts with //', () => {
+	it('uses one module-scope regex', () => {
+		const { code } = gen(['/[a]/[b]', '/[...rest]', '/[[lang]]/[id]/x'])
+		expect(code.split('/^\\/{2,}/').length - 1).toBe(1)
+		expect(code).toContain('const REGEX_LEADING_SLASHES = /^\\/{2,}/')
+		expect(code.split('oneLeadingSlash(`').length - 1).toBe(3)
+	})
+
+	it.each([
+		'route(path)',
+		'route(symbol)',
+		'object[symbol]',
+		'variables',
+		'route(path) & object[path]',
+		'route(symbol) & object[symbol]',
+	] as const)('helper is emitted once and runs with format %s', async (format) => {
+		const { code } = gen(['/[a]/[b]', '/[...rest]'], { format })
+		expect(code.split('const REGEX_LEADING_SLASHES').length - 1).toBe(1)
+		const { code: js } = await transformWithOxc(code, 'ROUTES.ts')
+		const mod = await import(`data:text/javascript,${encodeURIComponent(js)}`)
+		const fn = mod.route
+			? (p: object) => mod.route(format.includes('symbol') ? 'a_b' : '/[a]/[b]', p)
+			: mod.PAGES
+				? mod.PAGES.a_b
+				: mod.PAGE_a_b
+		expect(fn({ a: '', b: 'evil.tld' })).toBe('/evil.tld')
+	})
+
+	it('no helper when no route starts with a param', () => {
+		const { code } = gen(['/site/[id]'])
+		expect(code).not.toContain('REGEX_LEADING_SLASHES')
+		expect(code).not.toContain('oneLeadingSlash')
+	})
+
 	it('empty leading required param', async () => {
 		const { PAGES } = await load(['/[a]/[b]'])
 		expect(PAGES['/[a]/[b]']({ a: '', b: 'evil.tld' })).toBe('/evil.tld')
