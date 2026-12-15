@@ -404,9 +404,6 @@ export type Diagnostic = { level: 'error' | 'info'; message: string }
 
 type Io = { readFile: ReadFile; report: (d: Diagnostic) => void }
 
-// server files are read here, whatever `options.routes_path` says (kept as before)
-const serverFilesDir = 'src/routes'
-
 const getMetadata = (
 	files: string[],
 	type: KindOfObject,
@@ -516,7 +513,7 @@ const transformToMetadata = (
 	}
 
 	if (type === 'ACTIONS') {
-		const pathFile = `${serverFilesDir}${originalValue}/+page.server.ts`
+		const pathFile = `${options.routes_path ?? 'src/routes'}${originalValue}/+page.server.ts`
 		const { actions } = getActionsOfServerPages(
 			io.readFile(pathFile),
 			`${originalValue}/+page.server.ts`,
@@ -558,7 +555,7 @@ const transformToMetadata = (
 			})
 		}
 	} else if (type === 'SERVERS') {
-		const pathFile = `${serverFilesDir}${originalValue}/+server.ts`
+		const pathFile = `${options.routes_path ?? 'src/routes'}${originalValue}/+server.ts`
 		const methods = getMethodsOfServerFiles(io.readFile(pathFile), pathFile)
 		if (methods.length === 0) {
 			return []

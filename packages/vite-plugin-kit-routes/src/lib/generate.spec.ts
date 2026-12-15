@@ -54,6 +54,20 @@ describe('generateRoutes', () => {
 		expect(code).toContain('"save /form": `/form?/save`')
 	})
 
+	it('reads server files under a custom routes_path', () => {
+		const sources: Record<string, string> = {
+			'src/app-routes/api/+server.ts': 'export const GET = () => {}',
+			'src/app-routes/form/+page.server.ts': 'export const actions = { save: async () => {} }',
+		}
+		const { code } = generateRoutes({
+			files: ['api/+server.ts', 'form/+page.svelte', 'form/+page.server.ts'],
+			readFile: (p) => sources[p],
+			options: { routes_path: 'src/app-routes' },
+		})
+		expect(code).toContain('"GET /api": `/api`')
+		expect(code).toContain('"save /form": `/form?/save`')
+	})
+
 	it('returns option problems as diagnostics, still generating the code', () => {
 		const { code, diagnostics } = generateRoutes({
 			files: ['site/[id]/+page.svelte'],
