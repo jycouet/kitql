@@ -1,3 +1,4 @@
+import path from 'node:path'
 import { transformWithOxc } from 'vite'
 import { describe, expect, it } from 'vitest'
 
@@ -52,6 +53,28 @@ describe('generateRoutes', () => {
 			options: {},
 		})
 		expect(code).toContain('"save /form": `/form?/save`')
+	})
+
+	it('gives the same code for Windows separators', () => {
+		const files = [
+			'+page.svelte',
+			'(app)/contract/[id]/+page.svelte',
+			'(app)/contract/[id]/+page.server.ts',
+			'api/[...rest]/+server.ts',
+		]
+		const sources: Record<string, string> = {
+			'src/routes/(app)/contract/[id]/+page.server.ts':
+				'export const actions = { save: async () => {} }',
+			'src/routes/api/[...rest]/+server.ts': 'export const GET = () => {}',
+		}
+		const generate = (list: string[]) =>
+			generateRoutes({ files: list, readFile: (p) => sources[p], options: {} }).code
+		const win = files.map((f) => path.win32.join(...f.split('/')))
+
+		expect(win[1]).toBe('(app)\\contract\\[id]\\+page.svelte')
+		expect(generate(win)).toBe(generate(files))
+		expect(generate(win)).toContain('"save /contract/[id]"')
+		expect(generate(win)).toContain('"GET /api/[...rest]"')
 	})
 
 	it('reads server files under a custom routes_path', () => {

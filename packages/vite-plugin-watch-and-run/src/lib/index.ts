@@ -137,7 +137,10 @@ async function shouldRun(
 		if (info.watchFile) {
 			isPathMatching = await info.watchFile(absolutePath)
 		} else if (info.watch) {
-			isPathMatching = picomatch.isMatch(absolutePath, info.watch)
+			// `isMatch` skips picomatch's OS default, and chokidar gives `\` paths on Windows
+			isPathMatching = picomatch.isMatch(absolutePath, info.watch, {
+				windows: process.platform === 'win32',
+			})
 		}
 
 		const isWatchKindWithoutPath = kindWithoutPath.includes(watchKind as KindWithoutPath)
