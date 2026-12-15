@@ -326,11 +326,11 @@ export type ExplicitSearchParam = ExtendParam & {
 
 export const log = new Log('Kit Routes')
 
-export function routes_path(routes_path = 'src/routes') {
+function routes_path(routes_path = 'src/routes') {
 	return posix.join(process.cwd(), routes_path)
 }
 
-export function rmvGroups(key: string) {
+function rmvGroups(key: string) {
 	const toRet = key
 		// rmv /(groups)
 		.replace(groupsInPathRegex, '')
@@ -340,7 +340,7 @@ export function rmvGroups(key: string) {
 	return toRet
 }
 
-export function rmvOptional(key: string) {
+function rmvOptional(key: string) {
 	const toRet = key
 		// rmv /[[Optional]]
 		.replace(optionalInPathRegex, '')
@@ -349,7 +349,7 @@ export function rmvOptional(key: string) {
 	return toRet
 }
 
-export function formatKey(key: string, o: Options) {
+function formatKey(key: string, o: Options) {
 	const options = getDefaultOption(o)
 	let toRet = o.format_page_route_id ? key : rmvGroups(rmvOptional(key))
 
@@ -395,7 +395,7 @@ type MetadataToWrite = {
 	strParams: string
 }
 
-export type KindOfObject = 'PAGES' | 'SERVERS' | 'ACTIONS' | 'LINKS'
+type KindOfObject = 'PAGES' | 'SERVERS' | 'ACTIONS' | 'LINKS'
 
 /** Project-relative path (e.g. `src/routes/api/+server.ts`) -> content, nullish when missing */
 export type ReadFile = (path: string) => string | null | undefined
@@ -403,10 +403,6 @@ export type ReadFile = (path: string) => string | null | undefined
 export type Diagnostic = { level: 'error' | 'info'; message: string }
 
 type Io = { readFile: ReadFile; report: (d: Diagnostic) => void }
-const diskIo: Io = {
-	readFile: read,
-	report: (d) => (d.level === 'info' ? log.info(d.message) : log.error(d.message)),
-}
 
 // server files are read here, whatever `options.routes_path` says (kept as before)
 const serverFilesDir = 'src/routes'
@@ -502,13 +498,13 @@ type Param = {
 	decoded?: string
 }
 
-export const transformToMetadata = (
+const transformToMetadata = (
 	original: string,
 	originalValue: string,
 	type: KindOfObject,
 	options: Options,
 	useWithAppendSp: boolean | undefined,
-	io: Io = diskIo,
+	io: Io,
 ): MetadataToWrite[] => {
 	const keyToUse = formatKey(original, options)
 	const toRet = rmvGroups(originalValue)
@@ -604,7 +600,7 @@ export const transformToMetadata = (
 	return list
 }
 
-export function buildMetadata(
+function buildMetadata(
 	type: KindOfObject,
 	originalValue: string,
 	keyToUse: string,
@@ -613,7 +609,7 @@ export function buildMetadata(
 	actionsFormat: string,
 	toRet: string,
 	o: Options,
-	io: Io = diskIo,
+	io: Io,
 ) {
 	const options = getDefaultOption(o)
 	// custom conf
@@ -889,7 +885,7 @@ function matcherType(
 	}
 }
 
-export function extractParamsFromPath(path: string, o: Options, io: Io = diskIo): Param[] {
+function extractParamsFromPath(path: string, o: Options, io: Io): Param[] {
 	const options = getDefaultOption(o)
 	paramPatternRegex.lastIndex = 0
 	let params: Param[] = []
@@ -1033,7 +1029,7 @@ const shouldLog = (kind: LogKind, o: Options) => {
 	return false
 }
 
-export const getDefaultOption = (o?: Options) => {
+const getDefaultOption = (o?: Options) => {
 	const options = {
 		...o,
 		logs: {
@@ -1359,7 +1355,7 @@ function theEnd(
 }
 // TODO: fix this one day!
 // https://github.com/bluesky-social/social-app/issues/6133
-export function createBSkyIntent(msg: string[]) {
+function createBSkyIntent(msg: string[]) {
 	// const lowerCaseUserAgent = navigator.userAgent.toLowerCase()
 
 	// let lineBreak = '\r\n'
