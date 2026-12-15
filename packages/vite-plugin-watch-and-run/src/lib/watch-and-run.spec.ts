@@ -1,3 +1,4 @@
+import path from 'node:path'
 import type { ViteDevServer } from 'vite'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -136,5 +137,19 @@ describe('watch-and-run', () => {
 
 		await simulateFileEvent('change', '/absolute/path/data/config.json')
 		expect(runFn).toHaveBeenCalled()
+	})
+
+	it('should match a Windows path on Windows', async () => {
+		vi.spyOn(process, 'platform', 'get').mockReturnValue('win32')
+		vi.stubGlobal('navigator', undefined)
+		const runFn = vi.fn()
+		const p = watchAndRun([{ watch: '**/+page.svelte', run: runFn }])
+
+		await (p as any).configureServer(mockServer)
+		const file = path.win32.join('C:\\project', 'src', 'routes', '(app)', 'about', '+page.svelte')
+		await simulateFileEvent('add', file)
+		vi.unstubAllGlobals()
+
+		expect(runFn).toHaveBeenCalledWith(mockServer, file)
 	})
 })

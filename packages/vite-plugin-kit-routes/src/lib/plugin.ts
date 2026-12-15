@@ -7,7 +7,7 @@ import { cyan, gray, green, italic, Log, red, stry0, yellow } from '@kitql/helpe
 import { dirname, getFilesUnder, read, write } from '@kitql/internals'
 
 import { getActionsOfServerPages, getMethodsOfServerFiles } from './ast.ts'
-import { appendSp, format, hashLib, paramType, routeFn } from './format.ts'
+import { appendSp, format, hashLib, oneLeadingSlash, paramType, routeFn } from './format.ts'
 
 const groupsInPathRegex = /\/\([^)]*\)/g
 const groupsRegex = /\([^)]*\)/g
@@ -326,11 +326,11 @@ export type ExplicitSearchParam = ExtendParam & {
 
 export const log = new Log('Kit Routes')
 
-export function routes_path(routes_path = 'src/routes') {
+function routes_path(routes_path = 'src/routes') {
 	return posix.join(process.cwd(), routes_path)
 }
 
-export function rmvGroups(key: string) {
+function rmvGroups(key: string) {
 	const toRet = key
 		// rmv /(groups)
 		.replace(groupsInPathRegex, '')
@@ -340,7 +340,7 @@ export function rmvGroups(key: string) {
 	return toRet
 }
 
-export function rmvOptional(key: string) {
+function rmvOptional(key: string) {
 	const toRet = key
 		// rmv /[[Optional]]
 		.replace(optionalInPathRegex, '')
@@ -349,7 +349,7 @@ export function rmvOptional(key: string) {
 	return toRet
 }
 
-export function formatKey(key: string, o: Options) {
+function formatKey(key: string, o: Options) {
 	const options = getDefaultOption(o)
 	let toRet = o.format_page_route_id ? key : rmvGroups(rmvOptional(key))
 
@@ -395,16 +395,29 @@ type MetadataToWrite = {
 	strParams: string
 }
 
-export type KindOfObject = 'PAGES' | 'SERVERS' | 'ACTIONS' | 'LINKS'
+type KindOfObject = 'PAGES' | 'SERVERS' | 'ACTIONS' | 'LINKS'
 
-const getMetadata = (files: string[], type: KindOfObject, o: Options, withAppendSp?: boolean) => {
+/** Project-relative path (e.g. `src/routes/api/+server.ts`) -> content, nullish when missing */
+export type ReadFile = (path: string) => string | null | undefined
+
+export type Diagnostic = { level: 'error' | 'info'; message: string }
+
+type Io = { readFile: ReadFile; report: (d: Diagnostic) => void }
+
+const getMetadata = (
+	files: string[],
+	type: KindOfObject,
+	o: Options,
+	withAppendSp: boolean | undefined,
+	io: Io,
+) => {
 	const options = getDefaultOption(o)
 	const useWithAppendSp = withAppendSp && options?.extra_search_params === 'with'
 
 	if (type === 'LINKS') {
 		const toRet = Object.entries(options?.LINKS ?? {}).flatMap((c) => {
 			const hrefToUse = typeof c[1] === 'string' ? c[1] : c[1].href
-			return transformToMetadata(c[0], hrefToUse, type, options, useWithAppendSp)
+			return transformToMetadata(c[0], hrefToUse, type, options, useWithAppendSp, io)
 		})
 		return toRet.filter((c) => c !== null) as MetadataToWrite[]
 	}
@@ -430,7 +443,9 @@ const getMetadata = (files: string[], type: KindOfObject, o: Options, withAppend
 		})
 		// Keep the sorting at this level, it will make more sense
 		.sort()
-		.flatMap((original) => transformToMetadata(original, original, type, options, useWithAppendSp))
+		.flatMap((original) =>
+			transformToMetadata(original, original, type, options, useWithAppendSp, io),
+		)
 
 	// First find all duplicates
 	const duplicates = toRet.filter(
@@ -451,13 +466,14 @@ const getMetadata = (files: string[], type: KindOfObject, o: Options, withAppend
 		)
 
 		if (remainingDuplicates.length > 0) {
-			log.info(
-				`Found duplicate routes with the same keyToUse after filtering: ${remainingDuplicates
+			io.report({
+				level: 'info',
+				message: `Found duplicate routes with the same keyToUse after filtering: ${remainingDuplicates
 					.map((d) => d.keyToUse)
 					.join(
 						', ',
 					)} you can reopen https://github.com/jycouet/kitql/issues/665 as you have a more complcated use case`,
-			)
+			})
 		}
 
 		return toRetFiltered
@@ -479,12 +495,13 @@ type Param = {
 	decoded?: string
 }
 
-export const transformToMetadata = (
+const transformToMetadata = (
 	original: string,
 	originalValue: string,
 	type: KindOfObject,
 	options: Options,
 	useWithAppendSp: boolean | undefined,
+	io: Io,
 ): MetadataToWrite[] => {
 	const keyToUse = formatKey(original, options)
 	const toRet = rmvGroups(originalValue)
@@ -496,7 +513,12 @@ export const transformToMetadata = (
 	}
 
 	if (type === 'ACTIONS') {
-		const { actions } = getActionsOfServerPages(originalValue)
+		const pathFile = `${options.routes_path ?? 'src/routes'}${originalValue}/+page.server.ts`
+		const { actions } = getActionsOfServerPages(
+			io.readFile(pathFile),
+			`${originalValue}/+page.server.ts`,
+			pathFile,
+		)
 		if (actions.length === 0) {
 			// Nothing to do
 		} else if (actions.length === 1 && actions[0] === 'default') {
@@ -511,6 +533,7 @@ export const transformToMetadata = (
 					'',
 					toRet,
 					options,
+					io,
 				),
 			)
 		} else {
@@ -526,12 +549,14 @@ export const transformToMetadata = (
 						`?/${action}`,
 						toRet,
 						options,
+						io,
 					),
 				)
 			})
 		}
 	} else if (type === 'SERVERS') {
-		const methods = getMethodsOfServerFiles(originalValue)
+		const pathFile = `${options.routes_path ?? 'src/routes'}${originalValue}/+server.ts`
+		const methods = getMethodsOfServerFiles(io.readFile(pathFile), pathFile)
 		if (methods.length === 0) {
 			return []
 		} else {
@@ -547,6 +572,7 @@ export const transformToMetadata = (
 						``,
 						toRet,
 						options,
+						io,
 					),
 				)
 			})
@@ -563,6 +589,7 @@ export const transformToMetadata = (
 				'',
 				toRet,
 				options,
+				io,
 			),
 		)
 	}
@@ -570,7 +597,7 @@ export const transformToMetadata = (
 	return list
 }
 
-export function buildMetadata(
+function buildMetadata(
 	type: KindOfObject,
 	originalValue: string,
 	keyToUse: string,
@@ -579,6 +606,7 @@ export function buildMetadata(
 	actionsFormat: string,
 	toRet: string,
 	o: Options,
+	io: Io,
 ) {
 	const options = getDefaultOption(o)
 	// custom conf
@@ -591,7 +619,7 @@ export function buildMetadata(
 		customConf = viteCustomPathConfig[keyToUse]
 	}
 
-	const rawParamsFromPath = extractParamsFromPath(originalValue, options)
+	const rawParamsFromPath = extractParamsFromPath(originalValue, options, io)
 	const paramsFromPath = rawParamsFromPath.filter((c) => c.isEncoded === undefined)
 	const specialNoParams = rawParamsFromPath.filter((c) => c.isEncoded !== undefined)
 
@@ -786,7 +814,7 @@ export function buildMetadata(
 	}
 	// an empty leading param would give `//host/...`, a protocol-relative URL
 	if (leadsWithParam) {
-		strReturn = `${strReturn}.replace(/^\\/{2,}/, '/')`
+		strReturn = `oneLeadingSlash(${strReturn})`
 	}
 	const strParams = params.join(', ')
 
@@ -819,6 +847,7 @@ function matcherType(
 	options: Options,
 	relToParams: string,
 	name: string,
+	io: Io,
 ): Pick<Param, 'type' | 'needExtractParamType'> {
 	const pathParams = options.path_params!
 	const legacy = {
@@ -828,7 +857,7 @@ function matcherType(
 	}
 	// Content check: a Kit 3 app may keep a helper file named like a matcher, without `match`
 	const matcherFile = [`${pathParams}/${name}.ts`, `${pathParams}/${name}.js`]
-	if (matcherFile.some((p) => matchExportRegex.test(read(p) ?? ''))) {
+	if (matcherFile.some((p) => matchExportRegex.test(io.readFile(p) ?? ''))) {
 		return legacy
 	}
 
@@ -839,7 +868,7 @@ function matcherType(
 		`${pathParams}.js`,
 		`${pathParams}/index.ts`,
 		`${pathParams}/index.js`,
-	].find((p) => paramsExportRegex.test(read(p) ?? ''))
+	].find((p) => paramsExportRegex.test(io.readFile(p) ?? ''))
 	if (!entry) {
 		return legacy
 	}
@@ -853,7 +882,7 @@ function matcherType(
 	}
 }
 
-export function extractParamsFromPath(path: string, o: Options): Param[] {
+function extractParamsFromPath(path: string, o: Options, io: Io): Param[] {
 	const options = getDefaultOption(o)
 	paramPatternRegex.lastIndex = 0
 	let params: Param[] = []
@@ -873,7 +902,7 @@ export function extractParamsFromPath(path: string, o: Options): Param[] {
 				matcher: matcher[1],
 				fromPath: true,
 				isArray,
-				...matcherType(options, relToParams, matcher[1]),
+				...matcherType(options, relToParams, matcher[1], io),
 			})
 		} else {
 			params.push({
@@ -997,7 +1026,7 @@ const shouldLog = (kind: LogKind, o: Options) => {
 	return false
 }
 
-export const getDefaultOption = (o?: Options) => {
+const getDefaultOption = (o?: Options) => {
 	const options = {
 		...o,
 		logs: {
@@ -1021,36 +1050,28 @@ const arrayToRecord = (arr?: string[]) => {
 	return `: Record<string, never>`
 }
 
-export const run = async (atStart: boolean, o?: Options) => {
+/**
+ * The generated ROUTES file for a list of route files (relative to the routes folder), with no
+ * file system access of its own: every read goes through `readFile`.
+ */
+export const generateRoutes = ({
+	files,
+	readFile,
+	options: o,
+}: {
+	files: string[]
+	readFile: ReadFile
+	options?: Options
+}) => {
 	const options = getDefaultOption(o)
-
-	const files = getFilesUnder(routes_path(options.routes_path))
-
-	// TODO check if harcoded links are around?
-	// for (let i = 0; i < files.length; i++) {
-	//   if (files[i].endsWith('.svelte')) {
-	//     const pathToCheck = (options.routes_path ?? '/src/routes') + '/' + files[i]
-
-	//     try {
-	//       const found = extractHtmlElementAttr_Text(pathToCheck, [{ type: 'a', attr: 'href' }])
-	//     } catch (error) {
-	//       console.log(`error`, error)
-	//     }
-	//     // console.log(`found`, found, files[i])
-
-	//     // log.info(
-	//     //   `⚠️ Warning ${yellow(`action="?/save"`)} detected ` +
-	//     //     `in ${gray('/routes/card/+page.svelte')} is not safe. ` +
-	//     //     `You could use: ${green(`href={route('/card'}`)}`,
-	//     // )
-	//   }
-	// }
+	const diagnostics: Diagnostic[] = []
+	const io: Io = { readFile, report: (d) => diagnostics.push(d) }
 
 	const objTypes: { type: KindOfObject; files: MetadataToWrite[] }[] = [
-		{ type: 'PAGES', files: getMetadata(files, 'PAGES', options, true) },
-		{ type: 'SERVERS', files: getMetadata(files, 'SERVERS', options, true) },
-		{ type: 'ACTIONS', files: getMetadata(files, 'ACTIONS', options, false) },
-		{ type: 'LINKS', files: getMetadata(files, 'LINKS', options, false) },
+		{ type: 'PAGES', files: getMetadata(files, 'PAGES', options, true, io) },
+		{ type: 'SERVERS', files: getMetadata(files, 'SERVERS', options, true, io) },
+		{ type: 'ACTIONS', files: getMetadata(files, 'ACTIONS', options, false, io) },
+		{ type: 'LINKS', files: getMetadata(files, 'LINKS', options, false, io) },
 	]
 
 	let needExtractParamType = false
@@ -1063,34 +1084,30 @@ export const run = async (atStart: boolean, o?: Options) => {
 	})
 
 	// Validate options
-	const allOk = true
 	objTypes
 		.filter((c) => c.type !== 'LINKS')
 		.forEach((o) => {
 			Object.entries(options?.[o.type] ?? {}).forEach((e) => {
 				const [key, cPath] = e
 				const found = o.files.find((c) => c.keyToUse === key)
+				// still generated: a wrong extension is reported, not fatal
 				if (!found) {
-					if (shouldLog('errors', options)) {
-						log.error(`Can't extend "${green(`${o.type}.`)}${red(key)}" as this path doesn't exist!`)
-					}
-					// Even with warning, we should wite the file
-					// allOk = false
+					diagnostics.push({
+						level: 'error',
+						message: `Can't extend "${green(`${o.type}.`)}${red(key)}" as this path doesn't exist!`,
+					})
 				} else {
 					if (cPath) {
 						Object.entries(cPath.params ?? {}).forEach((p) => {
 							const [pKey] = p
 							const paramsFromPathFound = found.paramsFromPath.find((c) => c.name === pKey)
 							if (!paramsFromPathFound) {
-								if (shouldLog('errors', options)) {
-									log.error(
-										`Can't extend "${green(`${o.type}.${key}.params.`)}${red(
-											pKey,
-										)}" as this param doesn't exist!`,
-									)
-								}
-								// Even with warning, we should wite the file
-								// allOk = false
+								diagnostics.push({
+									level: 'error',
+									message: `Can't extend "${green(`${o.type}.${key}.params.`)}${red(
+										pKey,
+									)}" as this param doesn't exist!`,
+								})
 							}
 						})
 					}
@@ -1098,21 +1115,20 @@ export const run = async (atStart: boolean, o?: Options) => {
 			})
 		})
 
-	if (allOk) {
-		const result = write(options.generated_file_path, [
-			`/* eslint-disable */
+	const code = [
+		`/* eslint-disable */
 /**
  * This file was generated by 'vite-plugin-kit-routes'
  *
  *      >> DO NOT EDIT THIS FILE MANUALLY <<
  */${options?.path_base ? pathBaseImport : ''}
 `,
-			// consts
-			options?.format === 'variables'
-				? // Format variables
-					objTypes
-						.map((c) => {
-							return `/**\n * ${c.type}\n */
+		// consts
+		options?.format === 'variables'
+			? // Format variables
+				objTypes
+					.map((c) => {
+						return `/**\n * ${c.type}\n */
 ${c.files
 	.map((key) => {
 		let valiableName = `${c.type.slice(0, -1)}_${key.keyToUse}`
@@ -1133,15 +1149,15 @@ ${c.files
 		}
 	})
 	.join('\n')}`
-						})
-						.join(`\n\n`)
-				: // Format Others
-					objTypes
-						.map((c) => {
-							return (
-								`/**\n * ${c.type}\n */
+					})
+					.join(`\n\n`)
+			: // Format Others
+				objTypes
+					.map((c) => {
+						return (
+							`/**\n * ${c.type}\n */
 ${options?.exportObjects || options?.format?.includes('object') ? `export ` : ``}` +
-								`const ${c.type} = {
+							`const ${c.type} = {
   ${c.files
 			.map((key) => {
 				if (key.strParams) {
@@ -1157,19 +1173,23 @@ ${options?.exportObjects || options?.format?.includes('object') ? `export ` : ``
 			})
 			.join(',\n  ')}
 }`
-							)
-						})
-						.join(`\n\n`),
+						)
+					})
+					.join(`\n\n`),
 
-			format({ top: 1, left: 0 }, appendSp),
+		format({ top: 1, left: 0 }, appendSp),
 
-			// add appendSp
-			...(options?.format?.includes('route') ? [format({ left: 0 }, routeFn)] : []),
+		// add appendSp
+		...(options?.format?.includes('route') ? [format({ left: 0 }, routeFn)] : []),
 
-			...(needExtractParamType ? [format({ left: 0 }, paramType)] : []),
+		...(needExtractParamType ? [format({ left: 0 }, paramType)] : []),
 
-			// types
-			`/**
+		...(objTypes.some((c) => c.files.some((d) => d.strReturn.startsWith('oneLeadingSlash(')))
+			? [format({ left: 0 }, oneLeadingSlash)]
+			: []),
+
+		// types
+		`/**
 * Add this type as a generic of the vite plugin \`kitRoutes<KIT_ROUTES>\`.
 *
 * Full example:
@@ -1212,59 +1232,77 @@ ${objTypes
 		])}
 }
 `,
-		])
+	].join('\n')
 
-		if (options?.post_update_run) {
-			if (shouldLog('post_update_run', options)) {
-				log.info(`${yellow(`post_update_run`)} "${green(options?.post_update_run)}" running...`)
-			}
-
-			// do the stuff
-			const child = spawn(options.post_update_run, { shell: true })
-
-			// report things
-			if (shouldLog('post_update_run', options)) {
-				child.stderr.on('data', (data) => {
-					if (data.toString()) {
-						log.info(data.toString())
-					}
-				})
-			}
-
-			// report errors
-			if (shouldLog('errors', options)) {
-				child.stderr.on('error', (data) => {
-					const msg = data.toString().replace(trailingNewlineRegex, '')
-					if (msg.includes('DEP0040') && msg.includes('punycode')) {
-						// silent error
-					} else {
-						log.error(msg)
-					}
-				})
-			}
-
-			const exitPromise = new Promise<void>((resolve) => {
-				child.on('close', () => resolve())
-			})
-
-			await exitPromise
-
-			if (shouldLog('update', options)) {
-				theEnd(atStart, result, objTypes, options)
-			}
-		} else {
-			theEnd(atStart, result, objTypes, options)
-		}
-		return true
+	return {
+		code,
+		diagnostics,
+		counts: objTypes.map((c) => ({ type: c.type, count: c.files.length })),
 	}
+}
 
-	return false
+export const run = async (atStart: boolean, o?: Options) => {
+	const options = getDefaultOption(o)
+
+	const files = getFilesUnder(routes_path(options.routes_path))
+	const { code, diagnostics, counts } = generateRoutes({ files, readFile: read, options })
+	for (const d of diagnostics) {
+		if (d.level === 'info') {
+			log.info(d.message)
+		} else if (shouldLog('errors', options)) {
+			log.error(d.message)
+		}
+	}
+	const result = write(options.generated_file_path, [code])
+
+	if (options?.post_update_run) {
+		if (shouldLog('post_update_run', options)) {
+			log.info(`${yellow(`post_update_run`)} "${green(options?.post_update_run)}" running...`)
+		}
+
+		// do the stuff
+		const child = spawn(options.post_update_run, { shell: true })
+
+		// report things
+		if (shouldLog('post_update_run', options)) {
+			child.stderr.on('data', (data) => {
+				if (data.toString()) {
+					log.info(data.toString())
+				}
+			})
+		}
+
+		// report errors
+		if (shouldLog('errors', options)) {
+			child.stderr.on('error', (data) => {
+				const msg = data.toString().replace(trailingNewlineRegex, '')
+				if (msg.includes('DEP0040') && msg.includes('punycode')) {
+					// silent error
+				} else {
+					log.error(msg)
+				}
+			})
+		}
+
+		const exitPromise = new Promise<void>((resolve) => {
+			child.on('close', () => resolve())
+		})
+
+		await exitPromise
+
+		if (shouldLog('update', options)) {
+			theEnd(atStart, result, counts, options)
+		}
+	} else {
+		theEnd(atStart, result, counts, options)
+	}
+	return true
 }
 
 function theEnd(
 	atStart: boolean,
 	result: boolean,
-	objTypes: { type: KindOfObject; files: MetadataToWrite[] }[],
+	counts: { type: KindOfObject; count: number }[],
 	o: Options,
 ) {
 	const options = getDefaultOption(o)
@@ -1285,10 +1323,10 @@ function theEnd(
 			// silent error
 		}
 		const stats = []
-		const nbRoutes = objTypes.flatMap((c) => c.files).length
+		const nbRoutes = counts.reduce((sum, c) => sum + c.count, 0)
 		stats.push(
 			`Routes: ${yellow('' + nbRoutes)} ` +
-				`${italic(`(${objTypes.map((c) => `${c.type}: ${yellow('' + c.files.length)}`).join(', ')})`)}`,
+				`${italic(`(${counts.map((c) => `${c.type}: ${yellow('' + c.count)}`).join(', ')})`)}`,
 		)
 		const confgPoints = stry0(Object.entries(options ?? {}))!.length
 		const shortV = options.format_short ? ' short' : ''
@@ -1304,7 +1342,7 @@ function theEnd(
 				createBSkyIntent([
 					`🚀 Check out my #KitRoutes stats 🚀`,
 					'',
-					`- Routes: ${nbRoutes} (${objTypes.map((c) => c.files.length).join(', ')})`,
+					`- Routes: ${nbRoutes} (${counts.map((c) => c.count).join(', ')})`,
 					`- Points: ${confgPoints}`,
 					`- Score: ${score}`,
 					`- Format: "${options?.format}${shortV}"`,
@@ -1318,7 +1356,7 @@ function theEnd(
 }
 // TODO: fix this one day!
 // https://github.com/bluesky-social/social-app/issues/6133
-export function createBSkyIntent(msg: string[]) {
+function createBSkyIntent(msg: string[]) {
 	// const lowerCaseUserAgent = navigator.userAgent.toLowerCase()
 
 	// let lineBreak = '\r\n'
