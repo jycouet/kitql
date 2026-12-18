@@ -16,7 +16,8 @@ minimumReleaseAgeExclude:
 
 catalogs:
  tooling:
-  'typescript': '6.0.2'
+  # A range: @kitql/eslint-config publishes it (typescript-eslint refuses TS 7, so lint keeps its own TS 6).
+  'typescript': '^6.0.2'
   'esbuild': '0.28.0'
 
  vite:

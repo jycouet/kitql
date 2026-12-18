@@ -173,7 +173,7 @@ catalogs:
       specifier: 0.28.0
       version: 0.28.0
     typescript:
-      specifier: 6.0.2
+      specifier: ^6.0.2
       version: 6.0.2
   vite:
     vite:
@@ -285,6 +285,9 @@ importers:
       oxlint-tsgolint:
         specifier: catalog:linting-oxc
         version: 7.0.2008
+      typescript:
+        specifier: catalog:tooling
+        version: 6.0.2
       typescript-eslint:
         specifier: catalog:linting
         version: 8.73.0(eslint@10.15.0)(typescript@6.0.2)
