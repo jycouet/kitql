@@ -1,5 +1,11 @@
 # @kitql/handles
 
+## 0.5.1
+
+### Patch Changes
+
+- [#1427](https://github.com/jycouet/kitql/pull/1427) [`cd2e8a0`](https://github.com/jycouet/kitql/commit/cd2e8a0617749845f27c75cf3244ec27f98982cb) Thanks [@jycouet](https://github.com/jycouet)! - fix(handleProxies): an unparsable `Origin` (e.g. `null`) gets a 403 instead of a thrown error
+
 ## 0.5.0
 
 ### Minor Changes
