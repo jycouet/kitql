@@ -1,5 +1,11 @@
 # @kitql/postgres
 
+## 0.4.1
+
+### Patch Changes
+
+- [#1427](https://github.com/jycouet/kitql/pull/1427) [`cd2e8a0`](https://github.com/jycouet/kitql/commit/cd2e8a0617749845f27c75cf3244ec27f98982cb) Thanks [@jycouet](https://github.com/jycouet)! - fix: percent-encode the password in the printed `DATABASE_URL`
+
 ## 0.4.0
 
 ### Minor Changes

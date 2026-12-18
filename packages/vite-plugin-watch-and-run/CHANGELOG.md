@@ -1,5 +1,11 @@
 # @kitql/vite-plugin-watch-and-run
 
+## 1.8.6
+
+### Patch Changes
+
+- [#1426](https://github.com/jycouet/kitql/pull/1426) [`a1ebde6`](https://github.com/jycouet/kitql/commit/a1ebde6a4776cdb06969ce064c2cf6eb9b2ee2e2) Thanks [@jycouet](https://github.com/jycouet)! - fix: `watch` globs match `\` paths on Windows
+
 ## 1.8.5
 
 ### Patch Changes
