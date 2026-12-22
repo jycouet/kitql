@@ -1,3 +1,7 @@
+import fs from 'node:fs'
+import os from 'node:os'
+import path from 'node:path'
+
 const NEW_LINE = /\r?\n/
 // `<id>; <tableoid> <oid> <desc> <namespace> <tag> <owner>`: match the desc, not any "EXTENSION" in a name
 const EXTENSION = /^\d+; \d+ \d+ EXTENSION - (\S+)(?: |$)/
@@ -22,4 +26,16 @@ export function skipMissingExtensions(toc, available) {
 		return !(comment && !ok.has(comment[1] ?? comment[2]))
 	})
 	return { list: lines.join('\n'), skipped }
+}
+
+/**
+ * Write a `pg_restore -L` list to a temp file, in its own folder: at a guessable path of a shared
+ * /tmp, another user could put a link first
+ * @param {string} list
+ */
+export function writeListFile(list) {
+	const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'kitql-pg-restore-'))
+	const file = path.join(dir, 'restore.list')
+	fs.writeFileSync(file, list)
+	return { file, remove: () => fs.rmSync(dir, { recursive: true, force: true }) }
 }

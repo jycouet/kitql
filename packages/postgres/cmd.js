@@ -1,6 +1,5 @@
 #!/usr/bin/env node
 import fs from 'node:fs'
-import os from 'node:os'
 import path from 'node:path'
 
 import { bold, cyan, gray, green, yellow } from '@kitql/helpers'
@@ -10,7 +9,7 @@ import { findBinDir, installedBinDir } from './src/binaries.js'
 import { syncEnvFile, syncEnvOrigin, webUrl } from './src/env.js'
 import { dbName } from './src/naming.js'
 import { appContext, resolveContext } from './src/paths.js'
-import { skipMissingExtensions } from './src/restore.js'
+import { skipMissingExtensions, writeListFile } from './src/restore.js'
 import { follow, log, PgError, Server } from './src/server.js'
 import { isListening, reservedPorts, webPorts } from './src/web.js'
 
@@ -48,7 +47,7 @@ function currentDb(pg, opts) {
 
 /**
  * Skip extensions this server doesn't ship (e.g. uuid-ossp), else the whole restore fails.
- * Returns a `pg_restore -L` list file, or undefined when nothing is skipped.
+ * Returns a `pg_restore -L` list file (to remove), or undefined when nothing is skipped.
  * @param {Server} pg
  * @param {string} file
  */
@@ -65,9 +64,7 @@ function extensionFilter(pg, file) {
 	for (const ext of skipped) {
 		log.info(yellow(`Skipping extension "${ext}": not available here, objects using it will fail`))
 	}
-	const listFile = path.join(os.tmpdir(), `kitql-pg-restore-${process.pid}.list`)
-	fs.writeFileSync(listFile, list)
-	return listFile
+	return writeListFile(list)
 }
 
 /** @param {import('./src/paths.js').Context} ctx */
@@ -493,11 +490,11 @@ async function main() {
 							'--if-exists',
 							'--no-owner',
 							'--no-acl',
-							...(listFile ? ['-L', listFile] : []),
+							...(listFile ? ['-L', listFile.file] : []),
 							...pg.conn(db),
 							file,
 						])
-						.finally(() => listFile && fs.rmSync(listFile, { force: true }))
+						.finally(() => listFile?.remove())
 				: await pg.interactive('psql', [
 						'-X',
 						'-q',

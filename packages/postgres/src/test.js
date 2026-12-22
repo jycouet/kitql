@@ -66,15 +66,21 @@ function testServer(binDir, home) {
 
 /**
  * Servers of runs that died without stopping them (killed test runner): stopped, data deleted
+ * @internal
  * @param {string} binDir
  */
-function pruneStale(binDir) {
+export function pruneStale(binDir) {
 	const tmp = os.tmpdir()
 	for (const name of fs.readdirSync(tmp)) {
 		if (!name.startsWith(PREFIX)) {
 			continue
 		}
 		const home = path.join(tmp, name)
+		// shared /tmp: another user's folder can't be read, or its pid file could aim at our processes
+		const stat = fs.lstatSync(home, { throwIfNoEntry: false })
+		if (!stat?.isDirectory() || (process.getuid && stat.uid !== process.getuid())) {
+			continue
+		}
 		const owner = Number(fs.readFileSync(path.join(home, OWNER), { encoding: 'utf-8', flag: 'a+' }))
 		if (owner && alive(owner)) {
 			continue
