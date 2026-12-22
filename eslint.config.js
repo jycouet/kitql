@@ -5,7 +5,10 @@ export default [
 	...kitql({
 		pnpmCatalogs: {
 			yaml_rules: {
-				'pnpm/yaml-no-duplicate-catalog-item': ['error', { allow: ['svelte', '@sveltejs/kit'] }],
+				'pnpm/yaml-no-duplicate-catalog-item': [
+					'error',
+					{ allow: ['svelte', '@sveltejs/kit', 'typescript'] },
+				],
 			},
 		},
 	}),
