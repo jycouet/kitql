@@ -52,16 +52,20 @@
 				lang: getLang(page.params.lang),
 				id: 'Paris',
 				'da-sh': 'coucou',
-			})}>Site Paris</a
+			})}
 		>
+			Site Paris
+		</a>
 	</li>
 	<li>
 		<!-- 🤞 before, hardcoded string, error prone -->
 		<a
 			href="{page.params.lang
 				? `/${page.params.lang}`
-				: ''}/site_contract/{siteId}-{contractId}?limit={3}">Go to site & Contrat</a
+				: ''}/site_contract/{siteId}-{contractId}?limit={3}"
 		>
+			Go to site & Contrat
+		</a>
 		|
 		<!-- ✅ after, typechecked route, no more errors -->
 		<a
@@ -70,8 +74,10 @@
 				siteId,
 				contractId,
 				limit: 3,
-			})}>Go to site & Contrat</a
+			})}
 		>
+			Go to site & Contrat
+		</a>
 	</li>
 	<li>
 		<a href={route('/match/[id=int]', { lang: page.params.lang, id: 1 })}>match int 1</a> |
@@ -104,9 +110,9 @@
 	</li>
 	<li>
 		<a href={route('/anchors', { hash: 'section0' })}>Anchors</a> |
-		<a href={route('/anchors', { hash: 'section0', anotherOne: 'coucou' })}
-			>Anchors with second param</a
-		>
+		<a href={route('/anchors', { hash: 'section0', anotherOne: 'coucou' })}>
+			Anchors with second param
+		</a>
 		|
 		<a href={route('/anchors/[id]', { hash: 'section2', id: '123' })}>Anchors with second param</a>
 		|

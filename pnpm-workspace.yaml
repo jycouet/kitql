@@ -18,20 +18,20 @@ catalogs:
  tooling:
   # A range: @kitql/eslint-config publishes it (typescript-eslint refuses TS 7, so lint keeps its own TS 6).
   'typescript': '^6.0.2'
-  'esbuild': '0.28.0'
+  'esbuild': '0.28.2'
 
  vite:
   # Pin exact Vite so SvelteKit + Vitest share one install (avoids duplicate Rollup types in svelte-check).
-  'vite': '8.4.0'
+  'vite': '8.4.4'
 
  testing:
   # unit
-  'vitest': '5.1.1'
-  '@vitest/coverage-v8': '5.1.1'
-  '@vitest/browser-playwright': '5.1.1'
+  'vitest': '5.1.2'
+  '@vitest/coverage-v8': '5.1.2'
+  '@vitest/browser-playwright': '5.1.2'
   vitest-browser-svelte: 3.1.0
   # e2e
-  '@playwright/test': '1.65.1'
+  '@playwright/test': '1.66.1'
 
  # Ranges, not pins: published by @kitql/eslint-config (except dev-only @typescript-eslint/types).
  linting:
@@ -39,7 +39,7 @@ catalogs:
   '@eslint/compat': '^2.1.1'
   '@eslint/js': '^10.0.1'
   '@typescript-eslint/parser': '^8.73.0'
-  '@typescript-eslint/types': '8.74.0'
+  '@typescript-eslint/types': '8.76.0'
   'eslint': '^10.15.0'
   'eslint-plugin-pnpm': '^1.9.1'
   'eslint-plugin-svelte': '^3.24.1'
@@ -52,12 +52,12 @@ catalogs:
   oxlint: ^1.94.0
   oxlint-tsgolint: ^7.0.2008
   eslint-plugin-oxlint: ^1.94.0
-  oxfmt: ^0.81.0
+  oxfmt: ^0.83.0
 
  lib-author-helper:
-  '@changesets/changelog-github': '2.0.0'
-  '@changesets/cli': '3.1.0'
-  'publint': '0.3.1'
+  '@changesets/changelog-github': '2.0.1'
+  '@changesets/cli': '3.2.0'
+  'publint': '0.3.25'
   'rollup-plugin-visualizer': '7.3.0'
 
  # Ranges, not pins: published as-is, so apps can share one copy with their other deps.
@@ -68,19 +68,19 @@ catalogs:
   'vary': '^2.0.0'
   'picomatch': '^4.0.7'
   'esrap': '^2.4.2'
-  'oxc-parser': '^0.161.0'
+  'oxc-parser': '^0.163.0'
   'oxc-walker': '^1.1.1'
 
  sveltekit:
-  '@sveltejs/kit': '3.4.0'
+  '@sveltejs/kit': '3.5.3'
   '@sveltejs/package': '3.0.3'
-  '@sveltejs/vite-plugin-svelte': '7.3.1'
+  '@sveltejs/vite-plugin-svelte': '7.3.3'
   '@sveltejs/adapter-auto': '10.0.0'
-  '@sveltejs/adapter-node': '6.0.5'
+  '@sveltejs/adapter-node': '6.0.7'
 
  svelte:
-  'svelte': '5.59.1'
-  'svelte-check': '4.7.6'
+  'svelte': '5.63.0'
+  'svelte-check': '4.8.1'
 
  svelte-dep:
   '@sveltejs/kit': '^2.16.0 || ^3.0.0'
@@ -98,11 +98,11 @@ catalogs:
   'remult': '3.5.1'
 
  docs:
-  '@astrojs/starlight': 0.43.1
-  accessible-astro-components: 5.9.0
-  astro: 7.4.13
+  '@astrojs/starlight': 0.43.3
+  accessible-astro-components: 5.9.1
+  astro: 7.5.2
   astro-icon: 1.2.0
-  sharp: 0.35.5
+  sharp: 0.35.6
 
 # Run package.json scripts with pnpm's portable shell (`rm -rf` works on Windows too).
 shellEmulator: true

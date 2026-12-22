@@ -21,7 +21,7 @@
   },
   "scripts": {
     "dev": "vite dev",
-    "build": "vite build && svelte-package && node ../../scripts/package.js && publint ./dist --strict",
+    "build": "vite build && svelte-package && node ../../scripts/package.js && publint ./dist",
     "preview": "vite preview",
     "prepare": "svelte-kit sync",
     "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",

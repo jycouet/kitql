@@ -29,8 +29,10 @@ secretContent: {secretContent}
 <button
 	onclick={() => {
 		repo(User).insert({ name: 'test ' + new Date().toISOString() })
-	}}>Add</button
+	}}
 >
+	Add
+</button>
 
 {#each users as user (user.id)}
 	<div>
@@ -38,7 +40,9 @@ secretContent: {secretContent}
 		<button
 			onclick={() => {
 				repo(User).delete({ id: user.id })
-			}}>Delete</button
+			}}
 		>
+			Delete
+		</button>
 	</div>
 {/each}
