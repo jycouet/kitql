@@ -1,5 +1,15 @@
 # @kitql/handles
 
+## 0.6.0
+
+### Minor Changes
+
+- [#1434](https://github.com/jycouet/kitql/pull/1434) [`e4f7759`](https://github.com/jycouet/kitql/commit/e4f775962c0b3353a6cc4e5fdfd9df972075e011) Thanks [@jycouet](https://github.com/jycouet)! - `handleCsrf` also covers cross-site requests without content type, `text/ping` and `application/x-sveltekit-formdata`, like SvelteKit. `handleProxies` follows redirects within the `to` origin only, a redirect to another origin goes back to the client
+
+### Patch Changes
+
+- [#1427](https://github.com/jycouet/kitql/pull/1427) [`cd2e8a0`](https://github.com/jycouet/kitql/commit/cd2e8a0617749845f27c75cf3244ec27f98982cb) Thanks [@jycouet](https://github.com/jycouet)! - fix(handleProxies): an unparsable `Origin` (e.g. `null`) gets a 403 instead of a thrown error
+
 ## 0.5.0
 
 ### Minor Changes
