@@ -13,6 +13,8 @@ jobs:
  build:
   name: Builds & Tests
   runs-on: ubuntu-latest
+  permissions:
+   contents: read
   timeout-minutes: 10
   strategy:
    matrix:
@@ -31,20 +33,20 @@ jobs:
      ]
   steps:
    - name: 🎉 Checkout Repository
-     uses: actions/checkout@v7
+     uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
      with:
       # This makes Actions fetch all Git history so that Changesets can generate changelogs with the correct commits
       fetch-depth: 0
       submodules: recursive
 
    - name: 🪛 pnpm setup
-     uses: pnpm/action-setup@v6
+     uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
      with:
       version: 11.2.2
       run_install: false
 
    - name: 🛠️ node setup
-     uses: actions/setup-node@v7
+     uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
      with:
       node-version: 26.15.1
       cache: pnpm
@@ -71,10 +73,10 @@ jobs:
    pull-requests: write
   steps:
    - name: Checkout repository
-     uses: actions/checkout@v7
+     uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
      with:
       fetch-depth: 0
    - name: Create Diff
-     uses: e18e/action-dependency-diff@v1
+     uses: e18e/action-dependency-diff@9a7f09f5f2993256322e0db17ee4c8d9339dab77 # v1.7.1
      with:
       duplicate-threshold: '3'

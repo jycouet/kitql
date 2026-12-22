@@ -5,6 +5,10 @@ on:
   branches:
    - main
 
+# queued, never cancelled: a run may be publishing
+concurrency:
+ group: ${{ github.workflow }}
+
 jobs:
  release:
   # prevents this action from running on forks
@@ -18,20 +22,30 @@ jobs:
   timeout-minutes: 5
   steps:
    - name: Checkout Repo
-     uses: actions/checkout@v7
+     uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
      with:
       # This makes Actions fetch all Git history so that Changesets can generate changelogs with the correct commits
       fetch-depth: 0
 
-   - uses: jycouet/jycouet/shared-config/setup@main
-     name: setup env
+   # setup steps inlined: a shared action would run its own unpinned actions next to the npm token
+   - name: pnpm setup
+     uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
      with:
-      nodeVersion: 24
-      pnpmVersion: 11.2.2
+      version: 11.2.2
+      run_install: false
+
+   - name: node setup
+     uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+     with:
+      node-version: 24
+      cache: pnpm
+
+   - name: install
+     run: pnpm install --frozen-lockfile
 
    - name: Create Release Pull Request or Publish to npm
      id: changesets
-     uses: changesets/action@v2.2.0
+     uses: changesets/action@8e7ff653316c02f4d48119ea3c54515d9625d65a # v2.2.0
      with:
       # This expects you to have a script called release which does a build for your packages and calls changeset publish
       publish-script: pnpm release
