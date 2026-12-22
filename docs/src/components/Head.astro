@@ -1,9 +1,11 @@
 ---
-import type { Props } from '@astrojs/starlight/props'
 import Default from '@astrojs/starlight/components/Head.astro'
+import type { Props } from '@astrojs/starlight/props'
 ---
 
-<Default {...Astro.props}><slot /></Default>
+<Default {...Astro.props}>
+	<slot />
+</Default>
 
 <meta property="og:image" content="https://kitql.dev/social-preview-image.png" />
 <meta name="twitter:image" content="https://kitql.dev/social-preview-image.png" />
