@@ -1,5 +1,17 @@
 # vite-plugin-kit-routes
 
+## 1.2.1
+
+### Patch Changes
+
+- [#1426](https://github.com/jycouet/kitql/pull/1426) [`a1ebde6`](https://github.com/jycouet/kitql/commit/a1ebde6a4776cdb06969ce064c2cf6eb9b2ee2e2) Thanks [@jycouet](https://github.com/jycouet)! - refactor: generate ROUTES in a pure core (`generateRoutes`), the plugin only reads, writes and logs
+
+- [#1426](https://github.com/jycouet/kitql/pull/1426) [`a1ebde6`](https://github.com/jycouet/kitql/commit/a1ebde6a4776cdb06969ce064c2cf6eb9b2ee2e2) Thanks [@jycouet](https://github.com/jycouet)! - generated ROUTES: one module-scope regex instead of an inline `.replace(/^\/{2,}/, '/')` per route
+
+- [#1426](https://github.com/jycouet/kitql/pull/1426) [`a1ebde6`](https://github.com/jycouet/kitql/commit/a1ebde6a4776cdb06969ce064c2cf6eb9b2ee2e2) Thanks [@jycouet](https://github.com/jycouet)! - fix: read `+server.ts` and `+page.server.ts` from `routes_path`, not always `src/routes`
+
+- [#1437](https://github.com/jycouet/kitql/pull/1437) [`67b0b9d`](https://github.com/jycouet/kitql/commit/67b0b9d17925d1b7bec67c9848cb3e6eaece9bc0) Thanks [@jycouet](https://github.com/jycouet)! - fix: `watch` globs match in a project under a dot folder (e.g. a worktree in `~/.worktrees`)
+
 ## 1.2.0
 
 ### Minor Changes

@@ -1,5 +1,11 @@
 # eslint-config-kitql
 
+## 0.10.5
+
+### Patch Changes
+
+- [#1430](https://github.com/jycouet/kitql/pull/1430) [`25e11c4`](https://github.com/jycouet/kitql/commit/25e11c4a006062e6699462de80f8770e91dbbbbf) Thanks [@jycouet](https://github.com/jycouet)! - fix: ship its own TypeScript 6 so `kitql-lint` keeps working in TypeScript 7 projects
+
 ## 0.10.4
 
 ### Patch Changes
