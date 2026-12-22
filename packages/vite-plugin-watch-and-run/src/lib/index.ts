@@ -1,4 +1,5 @@
 import { spawn } from 'child_process'
+import path from 'path'
 import picomatch from 'picomatch'
 import type { PluginOption, ViteDevServer } from 'vite'
 
@@ -137,10 +138,10 @@ async function shouldRun(
 		if (info.watchFile) {
 			isPathMatching = await info.watchFile(absolutePath)
 		} else if (info.watch) {
-			// `isMatch` skips picomatch's OS default, and chokidar gives `\` paths on Windows
-			isPathMatching = picomatch.isMatch(absolutePath, info.watch, {
-				windows: process.platform === 'win32',
-			})
+			// chokidar gives `\` paths on Windows
+			const isMatch = picomatch(info.watch, { windows: process.platform === 'win32' })
+			// relative too: `**` skips dot folders, and the project can be in one (`~/.worktrees/app`)
+			isPathMatching = isMatch(absolutePath) || isMatch(path.relative(process.cwd(), absolutePath))
 		}
 
 		const isWatchKindWithoutPath = kindWithoutPath.includes(watchKind as KindWithoutPath)
