@@ -72,6 +72,23 @@ describe('setEnvDatabase', () => {
 		const other = 'DATABASE_URL=postgres://u:p@localhost:5435/app'
 		expect(setEnvDatabase(other, 5435, undefined, 's3cret')).toEqual({ content: other })
 	})
+
+	it('writes any password so that it reads back the same, once', () => {
+		const password = `p%41$&$'@/:#?`
+		const env = 'DATABASE_URL=postgres://postgres:old@localhost:5435/app\nX=1\n'
+		const { content } = setEnvDatabase(env, 5435, undefined, password)
+		const [url, rest] = content.replace('DATABASE_URL=', '').split('\n')
+		expect(decodeURIComponent(new URL(url).password)).toBe(password)
+		expect(rest).toBe('X=1')
+		expect(setEnvDatabase(content, 5435, undefined, password)).toEqual({ content })
+	})
+
+	it('keeps `$` sequences as written', () => {
+		const db = setEnvDatabase('DATABASE_URL=postgres://u:p$&w@localhost:5435/a\nX=1\n', 5435, 'b')
+		expect(db.content).toBe('DATABASE_URL=postgres://u:p$&w@localhost:5435/b\nX=1\n')
+		const origin = setEnvOrigin('ORIGIN=http://localhost:5173/$`x\n', 5174)
+		expect(origin.content).toBe('ORIGIN=http://localhost:5174/$`x\n')
+	})
 })
 
 describe('env files', () => {
