@@ -1,3 +1,5 @@
+// first: some plugins load `typescript` as soon as they are imported
+import './helper/ownTypescript.js'
 import e18e from '@e18e/eslint-plugin'
 import { includeIgnoreFile } from '@eslint/compat'
 import js from '@eslint/js'
