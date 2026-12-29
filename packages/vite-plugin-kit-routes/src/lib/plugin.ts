@@ -19,6 +19,8 @@ const trailingNewlineRegex = /\n$/
 const paramsExportRegex = /export\s+const\s+params\b|defineParams\(/
 // first non-optional segment is a required or rest param (not an `[x+2e]` / `[u+...]` escape)
 const leadingParamRegex = /^(?:\/\[\[[^\]]+\]\])*\/\[(?!\[|[ux]\+)/
+// raw, these would change the url or break the generated string
+const unsafeInUrlRegex = /[%?#/\\`]/g
 const matchExportRegex = /export\s+(?:const|let|function)\s+match\b|export\s*\{[^}]*\bmatch\b/
 
 // `base` is gone from `$app/paths` in Kit 3, `resolve` works on Kit >=2.26 and 3
@@ -650,9 +652,12 @@ function buildMetadata(
 	paramsFromPath.forEach((c) => {
 		const sMatcher = `${c.matcher ? `=${c.matcher}` : ''}`
 
+		// 0 is a real value
+		const isSet = `String(params?.['${c.name}'] ?? '')`
+
 		// Very special case (only an optional param)
 		if (toRet === `/[[${c.name + sMatcher}]]`) {
-			toRet = `\${params?.['${c.name}'] ? \`/\${encodeParam(params?.['${c.name}'])}\`: '/'}`
+			toRet = `\${${isSet} ? \`/\${encodeParam(params?.['${c.name}'])}\`: '/'}`
 		} else {
 			// Always 2 cases, with "/" prefix and without
 			const cases = ['/', '']
@@ -660,7 +665,7 @@ function buildMetadata(
 			cases.forEach((prefix) => {
 				toRet = toRet.replaceAll(
 					`${prefix}[[${c.name + sMatcher}]]`,
-					`\${params?.['${c.name}'] ? \`${prefix}\${encodeParam(params?.['${c.name}'])}\`: ''}`,
+					`\${${isSet} ? \`${prefix}\${encodeParam(params?.['${c.name}'])}\`: ''}`,
 				)
 			})
 
@@ -710,7 +715,7 @@ function buildMetadata(
 				name: sp[0],
 				optional: !sp[1].required,
 				type: sp[1].type,
-				default: sp[1].default && JSON.stringify(sp[1].default),
+				default: JSON.stringify(sp[1].default),
 				isArray: false,
 				// @ts-expect-error
 				isAnchor: sp[1].isAnchor,
@@ -810,7 +815,9 @@ function buildMetadata(
 
 	let strReturn = `\`${completeToRet}${trailingSlashToUse}${actionsFormat}${fullSP}\``
 	for (let i = 0; i < specialNoParams.length; i++) {
-		strReturn = strReturn.replace(specialNoParams[i].name, specialNoParams[i].decoded!)
+		strReturn = strReturn.replace(specialNoParams[i].name, () =>
+			specialNoParams[i].decoded!.replace(unsafeInUrlRegex, encodeURIComponent),
+		)
 	}
 	// an empty leading param would give `//host/...`, a protocol-relative URL
 	if (leadsWithParam) {
