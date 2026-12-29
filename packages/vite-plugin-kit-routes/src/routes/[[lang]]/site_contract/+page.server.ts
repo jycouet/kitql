@@ -1,5 +1,7 @@
+import type { RequestEvent } from './$types.js'
+
 export const actions = {
-	noSatisfies: async (data) => {
+	noSatisfies: async (data: RequestEvent) => {
 		console.info(`noSatisfies`)
 
 		return {

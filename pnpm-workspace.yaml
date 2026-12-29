@@ -16,8 +16,7 @@ minimumReleaseAgeExclude:
 
 catalogs:
  tooling:
-  # A range: @kitql/eslint-config publishes it (typescript-eslint refuses TS 7, so lint keeps its own TS 6).
-  'typescript': '^6.0.2'
+  'typescript': '7.1.2'
   'esbuild': '0.28.2'
 
  vite:
@@ -44,6 +43,8 @@ catalogs:
   'eslint-plugin-pnpm': '^1.9.1'
   'eslint-plugin-svelte': '^3.24.1'
   'globals': '^17.14.0'
+  # typescript-eslint refuses TS 7, so lint keeps its own TS 6
+  'typescript': '^6.0.2'
   'typescript-eslint': '^8.73.0'
   jsonc-eslint-parser: ^3.3.0
   yaml-eslint-parser: ^2.1.0
@@ -73,7 +74,7 @@ catalogs:
 
  sveltekit:
   '@sveltejs/kit': '3.5.3'
-  '@sveltejs/package': '3.0.3'
+  '@sveltejs/package': '4.0.1'
   '@sveltejs/vite-plugin-svelte': '7.3.3'
   '@sveltejs/adapter-auto': '10.0.0'
   '@sveltejs/adapter-node': '6.0.7'
@@ -81,6 +82,7 @@ catalogs:
  svelte:
   'svelte': '5.63.0'
   'svelte-check': '4.8.1'
+  '@sveltejs/ts-content-mapper': '0.2.2'
 
  svelte-dep:
   '@sveltejs/kit': '^2.16.0 || ^3.0.0'

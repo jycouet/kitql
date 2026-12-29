@@ -1,5 +1,6 @@
 {
 	"extends": "$app/tsconfig",
+	"contentMappers": [{ "package": "@sveltejs/ts-content-mapper" }],
 	"compilerOptions": {
 		"experimentalDecorators": true,
 		"allowJs": true,
