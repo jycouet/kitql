@@ -428,21 +428,26 @@ export class Server {
 		this.assertNotProtected(to)
 
 		const conns = this.connections(source)
-		if (conns.length > 0) {
-			if (!force) {
-				throw new PgError(
+		const replaces = this.exists(to)
+		if (!force && (conns.length > 0 || replaces)) {
+			// both at once: --force does both
+			const reasons = []
+			if (replaces) {
+				reasons.push(`"${to}" already exists. Re-run with --force to replace it (its data is lost).`)
+			}
+			if (conns.length > 0) {
+				reasons.push(
 					`"${source}" has ${conns.length} open connection(s) (${[...new Set(conns.map((c) => c.app))].join(', ')}).\n` +
 						`Cloning uses it as a template, so nobody can be connected: stop the app / psql using it,\n` +
 						`or re-run with --force to close those connections.`,
 				)
 			}
+			throw new PgError(reasons.join('\n'))
+		}
+		if (conns.length > 0) {
 			this.terminate(source)
 		}
-
-		if (this.exists(to)) {
-			if (!force) {
-				throw new PgError(`"${to}" already exists. Re-run with --force to replace it.`)
-			}
+		if (replaces) {
 			this.sql(`DROP DATABASE ${quoteIdent(to)} WITH (FORCE)`)
 		}
 
