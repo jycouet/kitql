@@ -24,6 +24,7 @@
 		"eslint.config.js",
 		"eslint.config.d.ts",
 		"helper/findFileOrUp.js",
+		"helper/ownTypescript.js",
 		"src/buildCommands.js"
 	],
 	"keywords": [
@@ -79,7 +80,7 @@
 		"eslint-plugin-svelte": "catalog:linting",
 		"globals": "catalog:linting",
 		"jsonc-eslint-parser": "catalog:linting",
-		"typescript": "catalog:tooling",
+		"typescript": "catalog:linting",
 		"typescript-eslint": "catalog:linting",
 		"yaml-eslint-parser": "catalog:linting"
 	},
