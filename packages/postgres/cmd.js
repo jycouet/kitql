@@ -406,7 +406,13 @@ async function main() {
 
 		case 'drop': {
 			pg.requireRunning()
-			const db = opts.db ?? (rootApps.length ? currentDb(pg, opts) : (ctx.ownDb ?? ctx.mainDb))
+			const db = opts.db ?? (rootApps.length ? currentDb(pg, opts) : ctx.ownDb)
+			if (!db) {
+				throw new PgError(
+					`This is the main checkout: its db (${ctx.mainDb}) is shared by every worktree.\n` +
+						`To drop it anyway: kitql-pg drop --db ${ctx.mainDb}`,
+				)
+			}
 			if (!pg.drop(db, opts.force)) {
 				log.info(
 					db === ctx.ownDb
@@ -474,13 +480,13 @@ async function main() {
 				)
 			}
 			pg.assertNotProtected(db)
-			pg.create(db)
 			const fd = fs.openSync(file, 'r')
 			const magic = Buffer.alloc(5)
 			fs.readSync(fd, magic, 0, 5, 0)
 			fs.closeSync(fd)
 			const custom = magic.toString() === 'PGDMP'
 			const listFile = custom ? extensionFilter(pg, file) : undefined
+			const created = pg.create(db)
 			const code = custom
 				? await pg
 						.interactive('pg_restore', [
@@ -506,6 +512,10 @@ async function main() {
 						file,
 					])
 			if (code !== 0) {
+				// an empty own db would become the one this worktree uses
+				if (created) {
+					pg.drop(db, true)
+				}
 				throw new PgError(`Restore of ${file} into "${db}" failed (exit ${code})`)
 			}
 			log.success(`Restored ${cyan(file)} into ${label(ctx, db)} ${gray(elapsed(start))}`)
