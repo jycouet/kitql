@@ -43,7 +43,7 @@ catalogs:
   'eslint-plugin-pnpm': '^1.9.1'
   'eslint-plugin-svelte': '^3.24.1'
   'globals': '^17.14.0'
-  # Lint needs TS 6, and the Svelte plugin takes the root one first: no `typescript` in the root package.json
+  # typescript-eslint refuses TS 7, so lint keeps its own TS 6
   'typescript': '^6.0.2'
   'typescript-eslint': '^8.73.0'
   jsonc-eslint-parser: ^3.3.0
