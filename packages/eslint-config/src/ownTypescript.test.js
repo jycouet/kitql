@@ -30,7 +30,24 @@ beforeEach(() => {
 
 afterEach(() => fs.rmSync(dir, { recursive: true, force: true }))
 
-it('lints svelte files in a TypeScript 7 project', () => {
+// npm hoists `ts-api-utils` next to the project's TypeScript 7: it loads that one, at import time
+const FLAT_INSTALL = `
+import module from 'node:module'
+import { pathToFileURL } from 'node:url'
+const stub = pathToFileURL('node_modules/typescript/index.js').href
+module.registerHooks({
+	resolve: (specifier, context, next) =>
+		specifier === 'typescript' && !context.parentURL?.includes('/eslint-config/helper/')
+			? { url: stub, format: 'commonjs', shortCircuit: true }
+			: next(specifier, context),
+})
+`
+
+it.each([
+	['isolated install', []],
+	['flat install', ['--import', './flat.mjs']],
+])('lints svelte files in a TypeScript 7 project (%s)', (_, nodeArgs) => {
+	write('flat.mjs', FLAT_INSTALL)
 	write('src/Js.svelte', `<script>\n\tlet { a } = $props()\n</script>\n\n{a}\n`)
 	write(
 		'src/Ts.svelte',
@@ -39,7 +56,7 @@ it('lints svelte files in a TypeScript 7 project', () => {
 
 	const { status, stdout, stderr } = spawnSync(
 		process.execPath,
-		[ESLINT, '--format', 'json', 'src'],
+		[...nodeArgs, ESLINT, '--format', 'json', 'src'],
 		{ cwd: dir, encoding: 'utf8' },
 	)
 

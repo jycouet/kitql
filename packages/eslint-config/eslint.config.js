@@ -1,3 +1,5 @@
+// first: some plugins load `typescript` as soon as they are imported
+import './helper/ownTypescript.js'
 import e18e from '@e18e/eslint-plugin'
 import { includeIgnoreFile } from '@eslint/compat'
 import js from '@eslint/js'
@@ -10,9 +12,6 @@ import ts from 'typescript-eslint'
 import * as yamlParser from 'yaml-eslint-parser'
 
 import { findFileOrUp } from './helper/findFileOrUp.js'
-import { useOwnTypescript } from './helper/ownTypescript.js'
-
-useOwnTypescript()
 
 /**
  * @typedef {Object} PnpmCatalogsConfig
