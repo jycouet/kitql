@@ -10,6 +10,9 @@ import ts from 'typescript-eslint'
 import * as yamlParser from 'yaml-eslint-parser'
 
 import { findFileOrUp } from './helper/findFileOrUp.js'
+import { useOwnTypescript } from './helper/ownTypescript.js'
+
+useOwnTypescript()
 
 /**
  * @typedef {Object} PnpmCatalogsConfig
