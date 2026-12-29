@@ -40,6 +40,17 @@ export interface ProxyOptions {
 const MAX_REDIRECTS = 20
 const REDIRECT_STATUS = [301, 302, 303, 307, 308]
 
+/** The client would resolve a relative `Location` against the app, not the target */
+function redirectClient(response: Response, location: string) {
+	const headers = new Headers(response.headers)
+	headers.set('location', location)
+	return new Response(response.body, {
+		status: response.status,
+		statusText: response.statusText,
+		headers,
+	})
+}
+
 /**
  * Follows redirects of the same origin (or its https version) only: to another one, native `fetch`
  * sends custom headers along (api keys added by a `requestHook`). The client gets that redirect.
@@ -48,6 +59,7 @@ async function fetchSameOrigin(
 	fetch: RequestEvent['fetch'],
 	url: string,
 	init: RequestInit & { headers: Headers },
+	toClientUrl: (url: string) => string = (url) => url,
 ): Promise<Response> {
 	for (let i = 0; i <= MAX_REDIRECTS; i++) {
 		const response = await fetch(url, { ...init, redirect: 'manual' })
@@ -61,7 +73,7 @@ async function fetchSameOrigin(
 			upgraded.protocol = 'https:'
 		}
 		if (next.origin !== upgraded.origin) {
-			return response
+			return redirectClient(response, next.href)
 		}
 		if (
 			(response.status === 303 && init.method !== 'HEAD') ||
@@ -73,7 +85,7 @@ async function fetchSameOrigin(
 			}
 		} else if (init.body) {
 			// already streamed, can't be sent again
-			return response
+			return redirectClient(response, toClientUrl(next.href))
 		}
 		await response.body?.cancel()
 		url = next.toString()
@@ -94,6 +106,7 @@ async function fetchMaybeProxiedRequest(
 	request: Request,
 	options?: {
 		proxiedUrl?: string
+		toClientUrl?: (url: string) => string
 		tweakResponseHeaders?: ProxyOptions['tweakResponseHeaders']
 	},
 ): Promise<Response> {
@@ -103,15 +116,15 @@ async function fetchMaybeProxiedRequest(
 	if (proxiedUrl != null) {
 		requestHeaders.set('host', new URL(proxiedUrl).hostname)
 	}
-	const response = await fetchSameOrigin(fetch, url, {
+	const init = {
 		body: request.body,
 		method: request.method,
 		headers: requestHeaders,
 		// typescript does not yet support the `duplex` property of `RequestInit`
 		// see: https://github.com/microsoft/TypeScript-DOM-lib-generator/issues/1483
-		// @ts-expect-error
 		duplex: 'half',
-	}).catch((err) => {
+	}
+	const response = await fetchSameOrigin(fetch, url, init, options?.toClientUrl).catch((err) => {
 		console.error(err)
 		log.error('handleProxies ERROR')
 		throw err
@@ -202,6 +215,11 @@ export function handleProxies(options: OptionsByStringPath<ProxyOptions>): Handl
 		}
 		return fetchMaybeProxiedRequest(event.fetch, request, {
 			proxiedUrl: proxiedUrl.toString(),
+			// back through the proxy when it can, so the client does not need to reach `to`
+			toClientUrl: (target) => {
+				const viaProxy = `${from}${target.slice(to.length)}`
+				return target.startsWith(to) && isUnderPath(viaProxy, from) ? viaProxy : target
+			},
 			tweakResponseHeaders,
 		})
 	}

@@ -61,6 +61,20 @@ describe('handleProxies redirects', () => {
 		expect(await post.text()).toBe('GET secret')
 	})
 
+	it('sends the client back through the proxy when the body can not be sent again', async () => {
+		const to = await listen(echo)
+		const response = await send(to, '/go/307?to=/x?a=1', { method: 'POST', body: 'a' })
+		expect(response.status).toBe(307)
+		expect(response.headers.get('location')).toBe('/api/x?a=1')
+	})
+
+	it('gives the client an absolute url when the redirect leaves the `to` path', async () => {
+		const fetch = async () => new Response(null, { status: 307, headers: { Location: '/v10/x' } })
+		const to = 'https://backend.example.com/v1'
+		const response = await send(to, '/x', { method: 'POST', body: 'a' }, fetch)
+		expect(response.headers.get('location')).toBe('https://backend.example.com/v10/x')
+	})
+
 	it('follows an https upgrade of the same host', async () => {
 		const upgrade = vi.fn<typeof globalThis.fetch>(async (url) =>
 			url === 'http://backend.example.com/x'
