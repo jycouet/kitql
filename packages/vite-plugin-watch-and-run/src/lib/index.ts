@@ -184,19 +184,17 @@ async function watcher(
 		setTimeout(async () => {
 			// if the run value is a function, we just have to call it and we're done
 			if (typeof info.run === 'function') {
-				const promise = info.run(server, absolutePath)
 				try {
-					if (promise) {
-						await promise
-					}
+					await info.run(server, absolutePath)
 				} catch (e) {
 					if (info.formatErrors) {
 						info.formatErrors(e)
 					} else {
 						throw e
 					}
+				} finally {
+					info.isRunning = false
 				}
-				info.isRunning = false
 				return
 			}
 
