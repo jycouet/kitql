@@ -37,6 +37,50 @@ export interface ProxyOptions {
 	) => Headers
 }
 
+const MAX_REDIRECTS = 20
+const REDIRECT_STATUS = [301, 302, 303, 307, 308]
+
+/**
+ * Follows redirects of the same origin (or its https version) only: to another one, native `fetch`
+ * sends custom headers along (api keys added by a `requestHook`). The client gets that redirect.
+ */
+async function fetchSameOrigin(
+	fetch: RequestEvent['fetch'],
+	url: string,
+	init: RequestInit & { headers: Headers },
+): Promise<Response> {
+	for (let i = 0; i <= MAX_REDIRECTS; i++) {
+		const response = await fetch(url, { ...init, redirect: 'manual' })
+		const location = response.headers.get('location')
+		if (!REDIRECT_STATUS.includes(response.status) || !location) {
+			return response
+		}
+		const next = new URL(location, url)
+		const upgraded = new URL(url)
+		if (upgraded.protocol === 'http:' && next.protocol === 'https:') {
+			upgraded.protocol = 'https:'
+		}
+		if (next.origin !== upgraded.origin) {
+			return response
+		}
+		if (
+			(response.status === 303 && init.method !== 'HEAD') ||
+			(response.status < 303 && init.method === 'POST')
+		) {
+			init = { ...init, method: 'GET', body: null }
+			for (const name of ['content-type', 'content-length', 'content-encoding']) {
+				init.headers.delete(name)
+			}
+		} else if (init.body) {
+			// already streamed, can't be sent again
+			return response
+		}
+		await response.body?.cancel()
+		url = next.toString()
+	}
+	throw new Error(`Too many redirects (${url})`)
+}
+
 /**
  * Fetches a request, optionally using a proxied URL. If a proxied URL is provided, the request is
  * made to that URL with the same method, body, and headers as the original request, with the `host`
@@ -59,7 +103,7 @@ async function fetchMaybeProxiedRequest(
 	if (proxiedUrl != null) {
 		requestHeaders.set('host', new URL(proxiedUrl).hostname)
 	}
-	const response = await fetch(url, {
+	const response = await fetchSameOrigin(fetch, url, {
 		body: request.body,
 		method: request.method,
 		headers: requestHeaders,
@@ -97,7 +141,8 @@ async function fetchMaybeProxiedRequest(
  * the request to the `to` URL in the corresponding {@link ProxyOptions}. Any path elements after
  * the matching prefix are preserved, e.g. a request to `/from/some/other/path` will be proxied to
  * `to/some/other/path`. The request method, body, and headers are preserved, with the exception of
- * the `Host` header which is set to the proxy target hostname.
+ * the `Host` header which is set to the proxy target hostname. Redirects are followed within the
+ * target origin; a redirect to another origin is returned to the client.
  *
  * If a `requestHook` is defined, it is called with the original request event before the returned
  * request is proxied. This allows for modifying the request before it is sent, e.g. to add or
