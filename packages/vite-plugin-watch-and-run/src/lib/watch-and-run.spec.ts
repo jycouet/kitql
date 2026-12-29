@@ -152,4 +152,16 @@ describe('watch-and-run', () => {
 
 		expect(runFn).toHaveBeenCalledWith(mockServer, file)
 	})
+
+	it('should match in a project under a dot folder, not in dot folders of the project', async () => {
+		vi.spyOn(process, 'cwd').mockReturnValue('/home/me/.worktrees/app')
+		const runFn = vi.fn()
+		const p = watchAndRun([{ watch: '**/+page.svelte', run: runFn }])
+
+		await (p as any).configureServer(mockServer)
+		await simulateFileEvent('add', '/home/me/.worktrees/app/.svelte-kit/+page.svelte')
+		expect(runFn).not.toHaveBeenCalled()
+		await simulateFileEvent('add', '/home/me/.worktrees/app/src/routes/+page.svelte')
+		expect(runFn).toHaveBeenCalled()
+	})
 })

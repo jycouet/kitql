@@ -34,7 +34,9 @@ export function setEnvDatabase(content, port, db, password) {
 	}
 	const from = url.pathname.slice(1)
 	const to = db ?? from
-	const newPassword = password !== undefined && url.username === 'postgres' ? password : undefined
+	// encoded like `Server.url()`: the url setter leaves `%` as is
+	const newPassword =
+		password !== undefined && url.username === 'postgres' ? encodeURIComponent(password) : undefined
 	if (from === to && (newPassword === undefined || url.password === newPassword)) {
 		return { content }
 	}
@@ -43,7 +45,8 @@ export function setEnvDatabase(content, port, db, password) {
 		url.password = newPassword
 	}
 	const next = `${prefix}${quote}${url.toString()}${quote}${rest}`
-	return { content: content.replace(line, next), from, to }
+	// a function: a string replacement would expand `$&`, `$'`... of the url
+	return { content: content.replace(line, () => next), from, to }
 }
 
 /**
@@ -76,7 +79,8 @@ export function setEnvOrigin(content, port) {
 	}
 	const [line, prefix, quote, value, rest] = origin.line
 	const to = value.replace(origin.url.host, `${origin.url.hostname}:${port}`)
-	return { content: content.replace(line, `${prefix}${quote}${to}${quote}${rest}`), from: value, to }
+	const next = `${prefix}${quote}${to}${quote}${rest}`
+	return { content: content.replace(line, () => next), from: value, to }
 }
 
 /**

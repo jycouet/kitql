@@ -31,7 +31,8 @@ export interface CsrfOptions {
  * SvelteKit. A request is subject to CSRF protection if:
  * - the request origin does not match the target URL origin (i.e. the app origin)
  * - the method is POST, PUT, PATCH, or DELETE
- * - the content type is application/x-www-form-urlencoded, multipart/form-data, or text/plain
+ * - there is no content type, or it is application/x-www-form-urlencoded, multipart/form-data,
+ *   text/plain, text/ping, or application/x-sveltekit-formdata
  */
 export function handleCsrf(options: OptionsByPath<CsrfOptions>): Handle {
 	return async ({ event, resolve }) => {
@@ -40,7 +41,7 @@ export function handleCsrf(options: OptionsByPath<CsrfOptions>): Handle {
 		const allowedOrigin = getMatchingOptionForURL(url, options)?.origin
 
 		const forbidden =
-			isFormContentType(request) &&
+			canSkipPreflight(request) &&
 			(request.method === 'POST' ||
 				request.method === 'PUT' ||
 				request.method === 'PATCH' ||
@@ -63,11 +64,15 @@ function isContentType(request: Request, ...types: string[]) {
 	const type = request.headers.get('content-type')?.split(';', 1)[0].trim() ?? ''
 	return types.includes(type.toLowerCase())
 }
-function isFormContentType(request: Request) {
+/** What a browser sends cross-site without a CORS preflight, in sync with SvelteKit's `csrf.js` */
+function canSkipPreflight(request: Request) {
 	return isContentType(
 		request,
+		'', // no content type: `fetch` without body, or with an untyped `Blob`
 		'application/x-www-form-urlencoded',
 		'multipart/form-data',
 		'text/plain',
+		'text/ping', // `<a ping>`
+		'application/x-sveltekit-formdata',
 	)
 }
