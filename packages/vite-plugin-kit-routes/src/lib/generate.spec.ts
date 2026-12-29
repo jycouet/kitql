@@ -202,6 +202,29 @@ describe('keys', () => {
 	})
 })
 
+describe('special characters in a folder name', () => {
+	it.each([
+		['3f', '/a%3Fb'],
+		['23', '/a%23b'],
+		['25', '/a%25b'],
+		['2f', '/a%2Fb'],
+		['5c', '/a%5Cb'],
+		['60', '/a%60b'],
+		['24', '/a$b'],
+		['3a', '/a:b'],
+	])('[x+%s] -> %s', async (hex, url) => {
+		const { PAGES } = await load([`/a[x+${hex}]b`])
+		expect(PAGES[`/a[x+${hex}]b`]).toBe(url)
+	})
+})
+
+it.each(['', 0, false])('search param default %j', async (value) => {
+	const { code } = gen(['/s'], {
+		PAGES: { '/s': { explicit_search_params: { q: { type: 'string', default: value as any } } } },
+	})
+	expect(code).toContain(`params['q'] = params['q'] ?? ${JSON.stringify(value)};`)
+})
+
 describe('optional params', () => {
 	it('types the optional param', () => {
 		const { code } = gen(['/[[lang]]', '/[[lang]]/about', '/prefix-[[lang]]/about'])
@@ -220,6 +243,13 @@ describe('optional params', () => {
 		const { PAGES } = await load(['/[[lang]]/about'])
 		expect(PAGES['/about']()).toBe('/about')
 		expect(PAGES['/about']({ lang: 'fr' })).toBe('/fr/about')
+	})
+
+	it('keeps 0, a real value', async () => {
+		const { PAGES } = await load(['/[[page]]', '/list/[[page]]'])
+		expect(PAGES['/']({ page: 0 })).toBe('/0')
+		expect(PAGES['/list']({ page: 0 })).toBe('/list/0')
+		expect(PAGES['/list']({ page: '' })).toBe('/list')
 	})
 
 	it('optional not at the start of a segment', async () => {
