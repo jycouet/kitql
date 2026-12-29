@@ -139,6 +139,25 @@ describe('watch-and-run', () => {
 		expect(runFn).toHaveBeenCalled()
 	})
 
+	it.each([
+		[
+			'throws',
+			() => {
+				throw new Error('boom')
+			},
+		],
+		['rejects', () => Promise.reject(new Error('boom'))],
+	])('should format the error and run again when run %s', async (_, run) => {
+		const formatErrors = vi.fn()
+		const p = watchAndRun([{ watch: '**/*.gql', run, formatErrors }])
+
+		await (p as any).configureServer(mockServer)
+		await simulateFileEvent('change', '/home/project/schema.gql')
+		await simulateFileEvent('change', '/home/project/schema.gql')
+
+		expect(formatErrors).toHaveBeenCalledTimes(2)
+	})
+
 	it('should match a Windows path on Windows', async () => {
 		vi.spyOn(process, 'platform', 'get').mockReturnValue('win32')
 		vi.stubGlobal('navigator', undefined)
